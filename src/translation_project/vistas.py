@@ -26,16 +26,20 @@ def linha_tabela(valores):
     return "| " + " | ".join(celula(valor) for valor in valores) + " |"
 
 
-def vista(linhas):
+AVISO_PAINEL = "<!-- Painel gerado de projeto.json. SHA-256: "
+
+
+def vista(linhas, aviso=AVISO):
     corpo = ("\n".join(linhas).rstrip() + "\n").encode("utf-8")
-    return (AVISO + sha256(corpo).hexdigest() + " -->\n\n").encode("utf-8") + corpo
+    return (aviso + sha256(corpo).hexdigest() + " -->\n\n").encode("utf-8") + corpo
 
 
 def _validar_assinatura(dados):
     marcador, _, corpo = dados.partition(b"\n\n")
-    if not marcador.startswith(AVISO.encode("utf-8")) or not marcador.endswith(b" -->"):
+    aviso = AVISO_PAINEL if marcador.startswith(AVISO_PAINEL.encode()) else AVISO
+    if not marcador.startswith(aviso.encode("utf-8")) or not marcador.endswith(b" -->"):
         return False
-    hash_esperado = marcador[len(AVISO.encode("utf-8")):].removesuffix(b" -->")
+    hash_esperado = marcador[len(aviso.encode("utf-8")):].removesuffix(b" -->")
     return sha256(corpo).hexdigest().encode("ascii") == hash_esperado
 
 
@@ -96,7 +100,7 @@ def gerar_vistas(dados, status, raiz=None):
         if vozes is not None:
             geradas["VOZES.md"] = _vozes(validar_vozes(vozes, dados), dados["convencoes"]["vozes"])
         if dados.get("convencoes", {}).get("painel", False):
-            geradas["PAINEL.md"] = _painel(dados, status, raiz)
+            geradas["PAINEL.md"] = painel(dados, status, raiz)
     return geradas
 
 
@@ -152,11 +156,54 @@ def _resumo_painel(unidades):
     return linhas
 
 
-def _painel(dados, status, raiz):
+def _arcos(dados, unidades):
+    cadastro = {u["id"]: u.get("arco") for u in dados["unidades"]}
+    grupos = defaultdict(list)
+    for u in unidades:
+        grupos[cadastro[u["id"]]].append(u)
+    if not any(arco is not None for arco in grupos):
+        return []
+    linhas = ["Contagem limitada às unidades cadastradas, sem estimativa do tamanho final dos arcos.", ""]
+    ocorrencias = Counter(o["unidade"] for o in dados.get("ocorrencias", [])
+                          if o["estado"] == "anonimato_intencional")
+    duvidas = Counter(o["unidade"] for o in dados.get("ocorrencias", [])
+                      if o["estado"] in ("aberta", "em_investigacao"))
+    for arco, grupo in grupos.items():
+        titulo = "Sem arco" if arco is None else f"Arco {celula(arco)}"
+        linhas.extend([f"## {titulo}", "", *_resumo_painel(grupo)])
+        if all("aprovada_obra" in u for u in grupo):
+            linhas.append(f"- Aprovações da obra: {sum(u['aprovada_obra'] for u in grupo)}/{len(grupo)}")
+        linhas.extend([f"- Dúvidas: {sum(duvidas[u['id']] for u in grupo)}",
+                       f"- Anonimatos intencionais: {sum(ocorrencias[u['id']] for u in grupo)}", "",
+                       linha_tabela(["Unidade", "Cobertura", "Original", "Intermediária", "Releitura",
+                                     "Falantes", "Formato", "Dúvidas", "Anonimatos", "Próxima ação"]),
+                       linha_tabela(["---"] * 10)])
+        for u in grupo:
+            uid = u["id"]
+            link = f"[{uid}]({quote(u['arquivo'])})" if u["hash_texto"] else uid
+            etapas = {e: u["revisoes"][e]["estado"] for e in ETAPAS}
+            abertas = [e for e, estado in {**etapas, **u["inspecoes"]}.items()
+                       if estado not in ("concluida", "inaplicavel")]
+            abertas.extend(u.get("etapas_locais_abertas", []))
+            if u["bloqueios"]:
+                acao = "Investigar " + ", ".join(u["bloqueios"])
+            elif u["cobertura"] != "integral":
+                acao = "Conferir cobertura"
+            elif abertas:
+                acao = "Rever " + abertas[0]
+            else:
+                acao = "Sem bloqueio"
+            linhas.append(linha_tabela([link, u["cobertura"], *etapas.values(),
+                                        duvidas[uid], ocorrencias[uid], acao]))
+        linhas.append("")
+    return linhas
+
+
+def painel(dados, status, raiz, orientacao=None):
     linhas = [
         "# Painel editorial", "",
         "[Registro](projeto.json) · [Acompanhamento](ACOMPANHAMENTO.md) · [Pendências](PEND%C3%8ANCIAS.md)", "",
-        "As contagens refletem o registro editorial. A conferência técnica usa o comando traducao verificar.", "",
+        orientacao or "As contagens refletem o registro editorial. A conferência técnica usa o comando traducao verificar.", "",
     ]
     if not status["unidades"]:
         linhas.extend(["Projeto em preparação.", ""])
@@ -172,6 +219,13 @@ def _painel(dados, status, raiz):
         linhas.extend([f"- Ocorrências de imagens em inventário: {estados}.", ""])
 
     linhas.extend(_resumo_painel(status["unidades"]))
+    arcos = _arcos(dados, status["unidades"])
+    if arcos:
+        indices = [f"[{l[3:]}](#{l[3:].lower().replace(' ', '-')})" for l in arcos if l.startswith("## ")]
+        linhas.extend([" · ".join(indices), ""])
+    linhas.extend(arcos)
+    if arcos and not inventarios:
+        return vista(linhas, AVISO_PAINEL)
     linhas.extend([f"- Volumes com inventário disponível: {len(conhecidos)}/{len(inventarios)}.", ""])
     if conhecidos:
         mostrar_imagens(sum(conhecidos, Counter()))
@@ -186,7 +240,7 @@ def _painel(dados, status, raiz):
             linhas.extend(["Inventário de imagens indisponível.", ""])
         else:
             mostrar_imagens(contagem)
-    return vista(linhas)
+    return vista(linhas, AVISO_PAINEL)
 
 
 def _glossario(termos, arquivo):

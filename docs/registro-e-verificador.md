@@ -142,6 +142,18 @@ Defina `convencoes.painel: true` para incluir `PAINEL.md` nas vistas e na confer
 
 O resultado é 0 se o modo escolhido passar, 1 se houver divergência ou pendência bloqueante para aquele modo e 2 para uso ou dados inválidos. Em modo estrito, avisos e pendências também falham. `--json` retorna um objeto versionado com códigos de diagnóstico.
 
+### Painel por arco e comparação editorial
+
+Com o painel habilitado, o campo opcional `arco` em cada unidade acrescenta seções na ordem de leitura. O denominador inclui apenas o cadastro. O mesmo capítulo pode participar de um arco e de um volume. Os dois agrupamentos são independentes. O painel omite hipóteses, excertos e nomes de personagens. Em adaptadores que mantêm vistas próprias, chame `vistas.painel(dados, status, raiz)` e use `inspecionar_vistas` e `aplicar_vistas` só para o painel. A aprovação específica deve vir de `aprovada_obra` no status do adaptador.
+
+A função `fontes.consultar(baixar, url, classes, anterior)` recebe a leitura fornecida pela obra. Use apenas referências cadastradas e mantenha o acesso online em comando explícito. `fontes.medir` produz hashes de blocos em UTF-8. O comparador sinaliza cortes de sufixo ou perdas superiores a 20% dos blocos como suspeitos. Uma página bem formada ainda pode omitir trechos. Verifique os limites e as notas antes de adotar uma base. Nunca atualize uma aprovação a partir da comparação.
+
+Combine `memoria.avisos_indice`, `editorial.ocorrencias_glossario` e as evidências locais com `qualidade.relatorio(itens, anterior)`. Use uma chave por ocorrência, sem data de execução, e os campos `unidade`, `tipo`, `gravidade`, `evidencia` e `acao`. A função `qualidade.markdown` apresenta o mesmo conjunto. Compare relatórios com o mesmo escopo. Uma ausência pode refletir mudança no filtro ou no cadastro.
+
+### Entrega independente
+
+Em cada raiz confira `git status -sb`, `git remote -v`, `git diff`, `git diff --cached` e `git log --oneline origin/main..HEAD`. Revise também os commits anteriores que acompanham o envio. Adicione caminhos explícitos, confira `git diff --cached --check` e faça um commit por projeto. Na branch principal use `git push origin main` e compare `git rev-parse HEAD` com `git ls-remote origin refs/heads/main`. Confira o estado final nas duas raízes. Preserve o histórico em caso de divergência. Não há hook de envio.
+
 ### Glossário e vozes opcionais
 
 Para adotar registros estruturados, configure os caminhos relativos em `convencoes.glossario` e `convencoes.vozes`. Os contratos são [glossário v1](../schemas/glossario-v1.schema.json) e [vozes v1](../schemas/vozes-v1.schema.json). Migre decisões, referências e notas antes de gerar as vistas Markdown correspondentes. Em um projeto que use apenas Markdown, mantenha os arquivos editoriais editáveis normalmente.
@@ -229,3 +241,11 @@ Nesse exemplo, `e3` e `m2` são ocorrências da mesma imagem. O verificador comp
 Use `--json` para receber códigos estáveis, gravidade, unidade, caminho e linha quando disponível. A execução retorna 0 se os critérios técnicos do modo escolhido forem atendidos, 1 para divergências e 2 para entrada inválida ou ilegível. Em `--estrito`, avisos e pendências também retornam 1. Use `--debug` para ver rastreamento de falhas de leitura.
 
 O verificador limita o ZIP a 10.000 entradas, 32 MiB por entrada e 256 MiB descompactados. Ajuste com `--limite-entradas`, `--limite-bytes-entrada` e `--limite-bytes-total`. A leitura rejeita escapes da raiz, colisões portáveis, links simbólicos no ZIP e declarações XML DOCTYPE. Nenhum arquivo é extraído durante a conferência.
+
+## Preparação para uma futura exportação
+
+`prontidao.verificar(dados, status, raiz, plano)` recebe a seleção em ordem contínua a partir de 1. Devolve o sumário proposto e as lacunas. O exemplo em [test_recursos.py](../tests/test_recursos.py) testa um livro sintético válido e depois introduz falhas. Execute `python -B -m unittest discover -s tests -p test_recursos.py -v`.
+
+Mapeie título, idioma, identificador, autor e direitos para os metadados do pacote. Cada ID do sumário referencia um XHTML no manifesto, na sequência de leitura e na navegação. Preserve prólogos, interlúdios e seções internas. Confira os títulos no primeiro cabeçalho, separe créditos do corpo, vincule notas a chamadas com retorno e inclua recursos de imagem locais com tipo e descrição. O teste reconhece chamadas Markdown `[^id]` e referências de imagem. Confira manualmente notas em prosa, numeração, texto alternativo, direitos, capa, ordem de cenas e correspondência de títulos. Uma sequência renumerada pode ocultar omissões.
+
+O verificador de EPUB existente compara um EPUB de origem com o Markdown e o inventário. A preparação parte do cadastro. Nenhum dos dois cria o pacote, inspeciona a renderização futura ou certifica a edição.

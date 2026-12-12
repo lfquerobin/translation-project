@@ -429,3 +429,20 @@ def buscar(dados, raiz, consulta, *, obra, versao, ate, futuro=False, trabalho=F
             break
     return {"schema": 1, "obra": obra, "versao": versao, "ate": ate, "inclui_futuro": futuro, "resultados": resultados,
             "atualizar_indice": pendente}
+
+def avisos_indice(dados, raiz):
+    """Confronta a memória com o texto e o SQLite sem reconstruir o índice."""
+    entradas, _, _ = _segmentos(dados, raiz)
+    caminho = caminho_registro(raiz, INDICE)
+    existentes = {}
+    if caminho.exists():
+        with _conexao(caminho, leitura=True) as db:
+            existentes = dict(db.execute("SELECT id, digest FROM segmentos"))
+    for chave, (entrada, _, digest) in entradas.items():
+        avisos = list(entrada["avisos"])
+        if existentes.pop(chave, None) != digest:
+            avisos.append("indice_desatualizado")
+        if avisos:
+            yield entrada["unidade"], chave, avisos
+    if existentes:
+        yield "geral", INDICE, ["segmentos_removidos"]
