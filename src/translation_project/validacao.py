@@ -125,6 +125,8 @@ def verificar_projeto(dados, raiz, *, unidade=None, volume=None, conferir_vistas
         for etapa, revisao in item["revisoes"].items():
             if revisao["estado"] == "desatualizada":
                 reportar("REVISAO_DESATUALIZADA", "pendencia", f"{etapa}. {revisao['motivo']}")
+        for etapa, motivo in item.get("motivos_desatualizacao", {}).items():
+            reportar("REVISAO_DESATUALIZADA", "pendencia", f"{etapa}. {motivo}")
         for id_bloqueio in item["bloqueios"]:
             reportar("EDITORIAL_BLOQUEIO", "pendencia", f"Pendência bloqueante: {id_bloqueio}")
     if glossario is not None:

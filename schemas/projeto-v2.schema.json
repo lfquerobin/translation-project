@@ -261,6 +261,7 @@
           ]
         },
         "hash_texto": {
+          "description": "Vincula a revisão ou a dispensa de falantes aos bytes conferidos. Sem hash a dispensa exige reavaliação.",
           "anyOf": [
             {
               "type": "string",
@@ -360,6 +361,9 @@
     },
     "inspecao": {
       "type": "object",
+      "if": {"properties": {"estado": {"const": "inaplicavel"}}},
+      "then": {"required": ["motivo"], "properties": {"motivo": {"type": "string", "minLength": 1}}},
+      "else": {"properties": {"hash_texto": {"type": "string"}}},
       "required": [
         "estado"
       ],
@@ -373,8 +377,11 @@
           ]
         },
         "hash_texto": {
-          "type": "string",
-          "pattern": "^[0-9a-f]{64}$"
+          "description": "Exigido para validar a inspeção ou sua dispensa. Ausência ou null em dispensa legada exige reavaliação.",
+          "anyOf": [
+            {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            {"type": "null"}
+          ]
         },
         "evidencias": {
           "type": "array",

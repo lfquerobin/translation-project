@@ -14,6 +14,14 @@
 | 7 · Instruções e painel | Concluída | Matriz de leitura e retomada no guia central. Painel opcional com contagens por volume. |
 | 8 · CI e integração | Implementada | Suíte em quatro combinações de sistema e Python, validação de contratos e demonstração integrada. Workflow publicado no GitHub. |
 
+## Etapa 01 de 08 · Vigência das dispensas em 11/12/2026
+
+A base `1950a32` tinha 43 testes. A regressão reproduziu a aprovação de uma unidade que recebeu uma fala depois da dispensa, mesmo com as demais revisões renovadas. O schema v2 mantém o campo `hash_texto` e aceita dispensas legadas para leitura. O [contrato para adaptadores de obra](registro-e-verificador.md#contrato-para-adaptadores-de-obra) descreve a reavaliação, a saída JSON e a migração conservadora.
+
+No Windows com Python 3.14.7, passaram 48 testes. Em `tests/test_cli.py`, o projeto temporário passou de vistas atuais a acompanhamento e painel divergentes após a inclusão de uma fala. As consultas de status, invalidação simulada e conferência das vistas preservaram conteúdo e datas de modificação. A entrega recusou uma dispensa de notas sem hash mesmo com o conjunto atualizado.
+
+Para a etapa 02, consulte também `tests/test_registro.py` e `schemas/projeto-v2.schema.json`. Mapeie o registro da obra no adaptador local, preservando sua fonte de verdade e suas próprias regras editoriais.
+
 ## Diagnóstico inicial
 
 - O comando legado `python -B tools/verificar_epub.py --help` funciona no Windows com Python 3.14.7. Um inventário sem unidades é entrada inválida para um volume EPUB. O estado de projeto em preparação é um requisito separado do registro de obra.

@@ -48,7 +48,7 @@ Use `cobertura` para registrar se a unidade tem tradução integral ou parcial e
 - A unidade mantém um ID ao ser renomeada. Registre `ordem`, `tipo`, `fontes`, `edicao_trabalho` como o papel `original` ou `intermediaria`, e o histórico em ordem de inclusão. Campos desconhecidos permanecem `null` ou ausentes. Use a referência da edição de trabalho também nas evidências de naturalidade, falantes e formato para detectar mudanças nessa edição.
 - Um evento de revisão tem `id`, `etapa` e `estado`. Revisões concluídas exigem `data`, `escopo: "integral"`, `hash_texto` e `evidencias`. Revisões parciais usam uma lista de intervalos em `escopo`. Registre o responsável quando conhecido. A revisão de formato usa `arquivo_conferido`. Use `motivo` ao registrar uma etapa inaplicável.
 - O objeto `fonte` da revisão informa `papel`, `referencia`, `edicao` e o SHA-256 dos bytes da fonte local ou captura, quando existente. Sem captura, o estado deriva do registro editorial e da referência declarada. Uma URL não comprova a permanência do conteúdo remoto. A ferramenta nunca consulta a rede.
-- `cobertura` integral e inspeções `imagens` ou `notas` concluídas usam `hash_texto`. Confirme a inaplicabilidade de cada inspeção com um motivo. Uma unidade revisada exige cotejo integral com a edição de trabalho, releitura, formato, falantes quando aplicável e ausência de dúvida bloqueante. O cotejo original continua visível mesmo quando a edição de trabalho é outra.
+- `cobertura` integral e inspeções `imagens` ou `notas` concluídas usam `hash_texto`. Registre `motivo` e `hash_texto` ao dispensar falantes, imagens ou notas. Uma unidade revisada exige cotejo integral com a edição de trabalho, releitura, formato, falantes quando aplicável e ausência de dúvida bloqueante. O cotejo original continua visível mesmo quando a edição de trabalho é outra.
 - Se a obra usar volumes, registre cada ID em `volumes` e associe as unidades. Liste os arquivos de conjunto, como sumário e inventário, em `arquivos_conjunto`. Após conferir o conjunto, registre a data, as evidências e o `hash_conjunto` exibido pelo status no objeto `conjunto`, sob a chave `hash`.
 
 O SHA-256 é calculado sobre os bytes completos da versão salva, incluindo finais de linha e formatação. Mudanças de texto invalidam conservadoramente as revisões associadas. Renomear preserva os hashes de texto e exige reconferir o formato. O estado deriva da evidência mais recente de cada etapa. A restauração dos mesmos bytes pode restabelecer a vigência enquanto não houver uma invalidação explícita registrada.
@@ -60,6 +60,40 @@ python -B -m src.translation_project invalidar --projeto "/caminho/obra" --aplic
 ```
 
 A cópia produzida por `invalidar` acrescenta eventos de invalidação e mantém as evidências anteriores. A obra decide quando adotar a cópia como registro. A saída exige um nome novo dentro do projeto. A mesma regra vale para `migrar`.
+
+### Contrato para adaptadores de obra
+
+Converta os dados locais em memória para o schema central v2 e chame `calcular_status(dados, raiz)` com a raiz da obra como `Path`. Pela CLI, use `status --json` sobre uma cópia v2 com os arquivos correspondentes. O resultado usa `schema: 1` e identifica cada unidade por `id`. Leia `estado` para a aprovação pela edição de trabalho e `revisoes.fidelidade_original.estado` para o alcance no original. Um comando de status bem-sucedido indica que a consulta foi possível.
+
+Exemplo mínimo de unidade para o arquivo com os três bytes ASCII `abc`, sem quebra final. A ausência de falas foi conferida nessa versão. A dispensa antiga de notas continua legível e exige nova inspeção.
+
+```json
+{
+  "id": "C1", "ordem": 1, "arquivo": "Texto.md",
+  "fontes": {}, "cobertura": {"estado": "pendente"},
+  "historico": [{
+    "id": "F1", "etapa": "falantes", "estado": "inaplicavel",
+    "motivo": "Sem falas.",
+    "hash_texto": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+  }],
+  "notas": {"estado": "inaplicavel", "motivo": "Sem notas."}
+}
+```
+
+| Evidência | O que exige reavaliação |
+| --- | --- |
+| Cobertura integral, inspeções concluídas e dispensas de falantes, imagens ou notas | Texto ausente, bytes diferentes ou falta de comprovação por hash. |
+| Revisões concluídas ou parciais | Texto alterado ou ausente. Em formato, também mudança de caminho. |
+| Cotejo com cada fonte | Mudança de referência, edição ou hash da respectiva fonte, inclusive captura local ausente. |
+| Naturalidade, formato e falantes revisados | Mudança de papel ou identidade da edição de trabalho ou falta da referência na evidência. |
+| Dispensa de cotejo intermediário | Cadastro da intermediária. Enquanto ausente, a dispensa motivada independe dos bytes da tradução. |
+| Volume | Unidade sem aprovação ou conjunto pendente, alterado ou com arquivo ausente. |
+
+Leia `revisoes.falantes` pelos campos `estado`, `evento` e `motivo`. Para `inspecoes.imagens`, `inspecoes.notas` e `cobertura`, o estado é uma string. Quando desatualizadas, essas etapas trazem a causa em `motivos_desatualizacao` na unidade, pela mesma chave. A dispensa sem hash ou com `null` deriva `desatualizada`. Um hash malformado é erro de registro. O motivo editorial original continua no registro.
+
+Preserve datas, escopos e justificativas antigos. Nunca preencha um hash histórico com o valor da consulta atual. Se o alcance de uma revisão antiga for incerto, conserve-a como histórica e mantenha os cotejos sem comprovação em aberto. Depois de conferir a nova versão, acrescente um evento com ID novo para falantes. Para imagens e notas, guarde o registro anterior no histórico da obra e atualize a inspeção correspondente. Use o hash dos bytes efetivamente conferidos. Se agora houver falas, imagens ou notas, faça a revisão aplicável.
+
+`invalidar` acrescenta eventos somente para etapas de `historico`. Cobertura e inspeções têm estado derivado diretamente de seus próprios registros. Confira também `status --json`, mesmo que o mapeamento de invalidações esteja vazio. Após a atualização, confira as colunas de imagens e notas em `ACOMPANHAMENTO.md` e os totais no painel opcional. Regenere as vistas com `sincronizar --aplicar` após avaliar as diferenças.
 
 ## Vistas e migração
 

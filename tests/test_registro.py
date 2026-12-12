@@ -32,15 +32,16 @@ def projeto_revisado(pasta):
          "evidencias": ["Referência sintética"], "arquivo_conferido": arquivo.name}
         for etapa in ("fidelidade_intermediaria", "naturalidade", "formato")
     ]
-    historico.append({"id": "falantes", "etapa": "falantes", "estado": "inaplicavel", "motivo": "Sem falas."})
+    historico.append({"id": "falantes", "etapa": "falantes", "estado": "inaplicavel",
+                      "hash_texto": hash_texto, "motivo": "Sem falas."})
     unidade = {
         "id": "C01", "arquivo": arquivo.name, "ordem": 1, "tipo": "narrativa",
         "edicao_trabalho": "intermediaria", "fontes": {
             "original": None, "intermediaria": {"arquivo": intermediaria.name, "edicao": fonte["edicao"]},
         },
         "cobertura": {"estado": "integral", "hash_texto": hash_texto},
-        "imagens": {"estado": "inaplicavel", "motivo": "Sem imagens."},
-        "notas": {"estado": "inaplicavel", "motivo": "Sem notas."},
+        "imagens": {"estado": "inaplicavel", "hash_texto": hash_texto, "motivo": "Sem imagens."},
+        "notas": {"estado": "inaplicavel", "hash_texto": hash_texto, "motivo": "Sem notas."},
         "historico": historico,
     }
     return dict(vazio(), unidades=[unidade]), arquivo, intermediaria
@@ -70,7 +71,7 @@ class RegistroTest(unittest.TestCase):
         self.assertEqual(status["cobertura"], "desatualizada")
         self.assertEqual(status["revisoes"]["naturalidade"]["estado"], "desatualizada")
         alterado, relatorio = invalidar(dados, self.raiz)
-        self.assertEqual(len(relatorio), 3)
+        self.assertEqual(len(relatorio), 4)
         historico = dados["unidades"][0]["historico"]
         self.assertEqual(alterado["unidades"][0]["historico"][:len(historico)], historico)
         self.assertEqual(invalidar(alterado, self.raiz), (alterado, []))
@@ -102,6 +103,83 @@ class RegistroTest(unittest.TestCase):
         self.assertEqual(status["revisoes"]["fidelidade_intermediaria"]["estado"], "desatualizada")
         self.assertEqual(status["revisoes"]["naturalidade"]["estado"], "desatualizada")
         self.assertEqual(status["bloqueios"], ["P01"])
+
+    def test_dispensa_legada_e_reconfirmacao(self):
+        dados, arquivo, _ = projeto_revisado(self.raiz)
+        u = dados["unidades"][0]
+        for item in (u["historico"][-1], u["imagens"], u["notas"]):
+            item.pop("hash_texto")
+        original = deepcopy(dados)
+        estado = calcular_status(dados, self.raiz)["unidades"][0]
+        self.assertEqual(estado["estado"], "em_trabalho")
+        self.assertIn("hash", estado["revisoes"]["falantes"]["motivo"])
+        self.assertEqual(estado["inspecoes"], dict.fromkeys(("imagens", "notas"), "desatualizada"))
+        self.assertEqual(migrar(dados, self.raiz), (original, []))
+        self.assertEqual(dados, original)
+        u["historico"].append(dict(u["historico"][-1], id="nova", hash_texto=sha256_arquivo(arquivo)))
+        for tipo in ("imagens", "notas"):
+            self.assertEqual(calcular_status(dados, self.raiz)["unidades"][0]["estado"], "em_trabalho")
+            u[tipo] = dict(u[tipo], hash_texto=sha256_arquivo(arquivo), historico=[u[tipo]])
+        self.assertEqual(calcular_status(dados, self.raiz)["unidades"][0]["estado"], "revisada_edicao_trabalho")
+
+    def test_dispensas_vencem_com_fala_ou_arquivo_ausente(self):
+        dados, arquivo, _ = projeto_revisado(self.raiz)
+        u = dados["unidades"][0]
+        u["volume"] = "V"
+        volume = {"id": "V"}
+        dados["volumes"] = [volume]
+        arquivo.write_bytes(b"Texto sintetico.\nAna: [Oi!]")
+        for item in [u["cobertura"], *u["historico"][:-1]]:
+            item["hash_texto"] = sha256_arquivo(arquivo)
+        for ausente in (False, True):
+            with self.subTest(ausente=ausente):
+                if ausente:
+                    arquivo.unlink()
+                digest = calcular_status(dados, self.raiz)["volumes"][0]["hash_conjunto"]
+                volume["conjunto"] = {"estado": "concluida", "hash": digest, "data": "2026-12-11",
+                                      "evidencias": ["Conjunto sintético"]}
+                status = calcular_status(dados, self.raiz)
+                atual = status["unidades"][0]
+                self.assertEqual(atual["revisoes"]["falantes"]["estado"], "desatualizada")
+                self.assertEqual(atual["inspecoes"], dict.fromkeys(("imagens", "notas"), "desatualizada"))
+                self.assertEqual(atual["estado"], "em_trabalho")
+                self.assertEqual(status["volumes"][0]["estado"], "em_trabalho")
+
+    def test_fontes_independentes_e_cadastro_posterior(self):
+        dados, arquivo, fonte = projeto_revisado(self.raiz)
+        u = dados["unidades"][0]
+        u["fontes"]["original"] = {"referencia": "A"}
+        u["historico"].append(dict(u["historico"][0], id="O", etapa="fidelidade_original",
+                                   fonte={"papel": "original", "referencia": "A"}))
+
+        def atual():
+            return calcular_status(dados, self.raiz)["unidades"][0]
+
+        u["fontes"]["original"]["referencia"] = "B"
+        self.assertEqual(atual()["revisoes"]["fidelidade_original"]["estado"], "desatualizada")
+        self.assertEqual(atual()["estado"], "revisada_edicao_trabalho")
+        u["fontes"]["original"]["referencia"] = "A"
+        fonte.unlink()
+        self.assertEqual(atual()["revisoes"]["fidelidade_original"]["estado"], "concluida")
+        self.assertEqual(atual()["estado"], "em_trabalho")
+        u["edicao_trabalho"] = "original"
+        u["fontes"]["intermediaria"] = None
+        u["historico"].append({"id": "I", "etapa": "fidelidade_intermediaria",
+                               "estado": "inaplicavel", "motivo": "Tradução direta."})
+        self.assertEqual(atual()["revisoes"]["naturalidade"]["estado"], "desatualizada")
+        arquivo.write_bytes(b"Outra versao.")
+        self.assertEqual(atual()["revisoes"]["fidelidade_intermediaria"]["estado"], "inaplicavel")
+        u["fontes"]["intermediaria"] = {"referencia": "I"}
+        self.assertEqual(atual()["revisoes"]["fidelidade_intermediaria"]["estado"], "desatualizada")
+
+    def test_hash_invalido_nao_e_dispensa_legada(self):
+        dados, _, _ = projeto_revisado(self.raiz)
+        u = dados["unidades"][0]
+        for item in (u["historico"][-1], u["imagens"], u["notas"]):
+            item["hash_texto"] = "inválido"
+            with self.assertRaisesRegex(ValueError, "hash_texto"):
+                calcular_status(dados, self.raiz)
+            item["hash_texto"] = None
 
     def test_inaplicavel_requer_motivo(self):
         dados, _, _ = projeto_revisado(self.raiz)

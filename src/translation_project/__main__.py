@@ -41,6 +41,7 @@ def _status(args):
         print(f"Projeto · {status['estado']}")
         for unidade in status["unidades"]:
             etapas = ", ".join(f"{etapa}={revisao['estado']}" for etapa, revisao in unidade["revisoes"].items())
+            etapas += ", " + ", ".join(f"{tipo}={estado}" for tipo, estado in unidade["inspecoes"].items())
             print(f"{unidade['id']} · {unidade['estado']} · {etapas}")
         for volume in status["volumes"]:
             print(f"{volume['id']} · {volume['estado']} · {volume['revisadas']}/{volume['unidades']} revisadas")

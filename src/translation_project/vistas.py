@@ -51,15 +51,16 @@ def gerar_vistas(dados, status, raiz=None):
     if not status["unidades"]:
         acompanhamento += ["Projeto em preparação.", ""]
     acompanhamento += [
-        linha_tabela(["Unidade", "Cobertura", *ETAPAS, "Edição de trabalho"]),
-        linha_tabela(["---"] * (len(ETAPAS) + 3)),
+        linha_tabela(["Unidade", "Cobertura", *ETAPAS, "Imagens", "Notas", "Edição de trabalho"]),
+        linha_tabela(["---"] * (len(ETAPAS) + 5)),
     ]
     for unidade in status["unidades"]:
         rotulo = re.sub(r"([\[\]\\])", r"\\\1", unidade["id"])
         link = f"[{rotulo}]({quote(unidade['arquivo'])})" if unidade["hash_texto"] else rotulo
         acompanhamento.append(linha_tabela([
             link, unidade["cobertura"],
-            *(unidade["revisoes"][etapa]["estado"] for etapa in ETAPAS), unidade["estado"],
+            *(unidade["revisoes"][etapa]["estado"] for etapa in ETAPAS),
+            unidade["inspecoes"]["imagens"], unidade["inspecoes"]["notas"], unidade["estado"],
         ]))
     pendencias = [
         "# Pendências editoriais", "",
@@ -140,9 +141,14 @@ def _resumo_painel(unidades):
             rotulo, f"{estados['concluida']}/{total - estados['inaplicavel']}",
             estados["inaplicavel"], estados["desatualizada"],
         ]))
-    imagens = Counter(item["inspecoes"]["imagens"] for item in unidades)
-    linhas.extend(["", f"- Inspeção de imagens por unidade: {imagens['concluida']}/{total - imagens['inaplicavel']}"
-                   f" concluídas, {imagens['inaplicavel']} inaplicáveis, {imagens['desatualizada']} desatualizadas.", ""])
+    linhas.append("")
+    for tipo in ("imagens", "notas"):
+        estados = Counter(item["inspecoes"][tipo] for item in unidades)
+        linhas.append(
+            f"- Inspeção de {tipo} por unidade: {estados['concluida']}/{total - estados['inaplicavel']}"
+            f" concluídas, {estados['inaplicavel']} inaplicáveis, {estados['desatualizada']} desatualizadas."
+        )
+    linhas.append("")
     return linhas
 
 

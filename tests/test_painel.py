@@ -53,3 +53,6 @@ class PainelTest(unittest.TestCase):
         alterado = self.vistas(dados)["PAINEL.md"].decode()
         self.assertIn("| Naturalidade | 0/2 | 0 | 1 |", alterado)
         self.assertIn("Unidades revisadas pela edição de trabalho: 0/2", alterado)
+        self.assertIn("| Falantes | 0/2 | 0 | 1 |", alterado)
+        for tipo in ("imagens", "notas"):
+            self.assertIn(f"Inspeção de {tipo} por unidade: 0/2 concluídas, 0 inaplicáveis, 2 desatualizadas.", alterado)

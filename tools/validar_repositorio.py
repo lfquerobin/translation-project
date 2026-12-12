@@ -30,7 +30,16 @@ def validar_schemas():
                  "alinhamento": [{"origem": ["e1"], "destino": ["m1"]}]},
             ]},
         ],
-        "projeto-v2": [{"schema": 2, "idioma_destino": "pt-BR", "unidades": [], "convencoes": {"painel": True}}],
+        "projeto-v2": [
+            {"schema": 2, "idioma_destino": "pt-BR", "unidades": [], "convencoes": {"painel": True}},
+            {"schema": 2, "idioma_destino": "pt-BR", "unidades": [{
+                "id": "C1", "arquivo": "Texto.md", "ordem": 1, "fontes": {}, "cobertura": {"estado": "pendente"},
+                "historico": [{"id": "F1", "etapa": "falantes", "estado": "inaplicavel",
+                               "motivo": "Sem falas.", "hash_texto": "a" * 64}],
+                "imagens": {"estado": "inaplicavel", "motivo": "Sem imagens.", "hash_texto": None},
+                "notas": {"estado": "inaplicavel", "motivo": "Sem notas."},
+            }]},
+        ],
         "glossario-v1": [{"schema": 1, "termos": [
             {"id": "T1", "original": "term", "idioma": "en", "traducao": "termo", "estado": "proposto"},
         ]}],

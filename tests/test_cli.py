@@ -108,3 +108,34 @@ class CliTest(unittest.TestCase):
                               "data": "2026-11-24", "evidencias": ["Conferência sintética."]}
         self.salvar_registro(dados)
         self.comando("validar-entrega", "--volume", "V01")
+        dados["unidades"][0]["notas"]["hash_texto"] = None
+        volume["conjunto"]["hash"] = calcular_status(dados, self.raiz)["volumes"][0]["hash_conjunto"]
+        self.salvar_registro(dados)
+        entrega = json.loads(self.comando("validar-entrega", "--volume", "V01", "--json", codigo=1).stdout)
+        self.assertEqual(entrega["status"]["revisadas"], 0)
+        self.assertTrue(any("notas. Sem hash" in d["mensagem"] for d in entrega["diagnosticos"]))
+
+    def test_consultas_antes_e_depois_de_inserir_fala(self):
+        self.raiz.mkdir()
+        dados, arquivo, _ = projeto_revisado(self.raiz)
+        dados["convencoes"] = {"painel": True}
+        self.salvar_registro(dados)
+        self.comando("sincronizar", "--aplicar")
+
+        def retrato():
+            return {p: (p.read_bytes(), p.stat().st_mtime_ns) for p in self.raiz.iterdir()}
+
+        for mudou in (False, True):
+            if mudou:
+                arquivo.write_bytes(arquivo.read_bytes() + b"\nAna: [Oi!]")
+            antes = retrato()
+            unidade = json.loads(self.comando("status", "--json").stdout)["unidades"][0]
+            plano = json.loads(self.comando("invalidar", "--dry-run").stdout)["mapeamento"]
+            vistas = json.loads(self.comando("sincronizar", "--conferir", codigo=int(mudou)).stdout)["vistas"]
+            self.assertEqual(retrato(), antes)
+            esperado = "desatualizada" if mudou else "inaplicavel"
+            self.assertEqual(unidade["revisoes"]["falantes"]["estado"], esperado)
+            self.assertEqual(unidade["inspecoes"], dict.fromkeys(("imagens", "notas"), esperado))
+            self.assertEqual("falantes" in {e["etapa"] for e in plano}, mudou)
+            for nome in ("ACOMPANHAMENTO.md", "PAINEL.md"):
+                self.assertEqual(vistas[nome], "desatualizada" if mudou else "atual")

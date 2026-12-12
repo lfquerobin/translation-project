@@ -75,6 +75,8 @@ def _validar_revisao(evento, unidade):
         texto(evento.get("motivo"), f"{campo}.motivo")
     if estado == "inaplicavel" and etapa not in {"falantes", "fidelidade_intermediaria"}:
         raise ValueError(f"Etapa obrigatória marcada inaplicável em {campo}.")
+    if estado == "inaplicavel" and evento.get("hash_texto") is not None:
+        validar_hash(evento["hash_texto"], f"{campo}.hash_texto")
     if estado not in {"concluida", "parcial"}:
         return
     validar_data(evento.get("data"), f"{campo}.data")
@@ -151,6 +153,8 @@ def validar_registro(dados, raiz):
                 validar_hash(inspecao.get("hash_texto"), f"{id_unidade}.{tipo}.hash_texto")
                 _evidencias(inspecao.get("evidencias"), f"{id_unidade}.{tipo}.evidencias")
             elif estado == "inaplicavel":
+                if inspecao.get("hash_texto") is not None:
+                    validar_hash(inspecao["hash_texto"], f"{id_unidade}.{tipo}.hash_texto")
                 texto(inspecao.get("motivo"), f"{id_unidade}.{tipo}.motivo")
         for evento in indice_unico(unidade.get("historico"), f"{id_unidade}.historico").values():
             _validar_revisao(evento, id_unidade)
@@ -191,16 +195,28 @@ def fonte_atual(raiz, papel, fonte):
     }
 
 
+def _motivo_desatualizacao(registro, hash_texto):
+    if not registro.get("hash_texto"):
+        return "Sem hash do texto conferido. Reavalie a versão salva."
+    if registro["hash_texto"] != hash_texto:
+        return "O arquivo salvo mudou ou está ausente."
+    return None
+
+
 def estado_revisao(evento, hash_texto, arquivo, fontes, papel_trabalho):
     if evento is None:
         return "pendente", None
     estado = evento["estado"]
-    if estado == "inaplicavel" and evento["etapa"] == "fidelidade_intermediaria" and fontes["intermediaria"]:
-        return "desatualizada", "Há uma fonte intermediária cadastrada."
+    if estado == "inaplicavel":
+        if evento["etapa"] == "fidelidade_intermediaria":
+            if fontes["intermediaria"] is not None:
+                return "desatualizada", "Há uma fonte intermediária cadastrada."
+        elif motivo := _motivo_desatualizacao(evento, hash_texto):
+            return "desatualizada", motivo
     if estado not in {"concluida", "parcial"}:
         return estado, evento.get("motivo")
-    if evento["hash_texto"] != hash_texto:
-        return "desatualizada", "O arquivo salvo mudou ou está ausente."
+    if motivo := _motivo_desatualizacao(evento, hash_texto):
+        return "desatualizada", motivo
     if evento["etapa"] == "formato" and evento["arquivo_conferido"] != arquivo:
         return "desatualizada", "O caminho do arquivo mudou."
     fonte = evento.get("fonte")
@@ -229,13 +245,16 @@ def estado_unidade(raiz, unidade, bloqueios):
         estado, motivo = estado_revisao(evento, hash_texto, arquivo, fontes, trabalho)
         revisoes[etapa] = {"estado": estado, "evento": evento["id"] if evento else None, "motivo": motivo}
     cobertura = unidade["cobertura"]["estado"]
-    if cobertura == "integral" and (not hash_texto or unidade["cobertura"].get("hash_texto") != hash_texto):
+    motivos = {}
+    if cobertura == "integral" and (motivo := _motivo_desatualizacao(unidade["cobertura"], hash_texto)):
+        motivos["cobertura"] = motivo
         cobertura = "desatualizada"
     inspecoes = {}
     for tipo in ("imagens", "notas"):
         inspecao = unidade.get(tipo, {"estado": "pendente"})
         estado = inspecao["estado"]
-        if estado == "concluida" and inspecao["hash_texto"] != hash_texto:
+        if estado in {"concluida", "inaplicavel"} and (motivo := _motivo_desatualizacao(inspecao, hash_texto)):
+            motivos[tipo] = motivo
             estado = "desatualizada"
         inspecoes[tipo] = estado
     revisada = (
@@ -249,6 +268,7 @@ def estado_unidade(raiz, unidade, bloqueios):
         "id": id_unidade, "arquivo": arquivo, "ordem": unidade["ordem"], "volume": unidade.get("volume"),
         "hash_texto": hash_texto, "cobertura": cobertura, "edicao_trabalho": trabalho,
         "revisoes": revisoes, "inspecoes": inspecoes, "bloqueios": bloqueios,
+        **({"motivos_desatualizacao": motivos} if motivos else {}),
         "estado": "revisada_edicao_trabalho" if revisada else "em_trabalho",
     }
 
