@@ -126,3 +126,66 @@ class MemoriaTest(unittest.TestCase):
         self.assertEqual(cli("atualizar", "--aplicar")["atualizados"], 6)
         retorno = cli("buscar", "sintetico", "--obra", self.dados["obra"], "--versao", "E1", "--ate", "C01")
         self.assertEqual([item["id"] for item in retorno["resultados"]], ["S1"])
+
+    def test_narrativa(self):
+        for n, item in enumerate(self.segmentos[:3], 1):
+            item.update(cena="rua", visivel_apos=item["unidade"], continuidade={
+                "id": f"N{n}", "ciclo": "a", "acontecimento": "encontro", "ordem_interna": 4 - n,
+                "ponto_de_vista": f"homonimo-{n}", "conhecimento": [
+                    {"personagem": "p", "ciclo": "b", "visivel_apos": "C03"},
+                ],
+            })
+        self.segmentos[1]["retomada"] = {"origem": "S1", "tipo": "variacao_deliberada"}
+        self.segmentos[2]["retomada"] = {"origem": "S1", "tipo": "semelhanca_nao_confirmada"}
+        self.segmentos[2]["visivel_apos"] = "C03"
+        self.segmentos[0]["falante"] = {"estado": "anonimo", "id": "segredo"}
+        self.dados["unidades"][0]["titulo"] = "segredo"
+        registro = {"schema": 1, "obra": self.dados["obra"], "versao": "E1", "segmentos": self.segmentos}
+        def gravar():
+            (self.raiz / "segmentos.json").write_text(json_texto(registro), encoding="utf-8")
+            atualizar(self.dados, self.raiz, aplicar=True)
+
+        def ids(consulta, tipo, ate="C03"):
+            retorno = buscar(self.dados, self.raiz, consulta, obra=registro["obra"], versao="E1", ate=ate,
+                             tipo=tipo, trabalho=True)
+            self.assertNotIn("segredo", str(retorno))
+            return [r["id"] for r in retorno["resultados"]]
+
+        gravar()
+        self.assertEqual(ids("S1", "retomada", "C01"), ["S1"])
+        self.assertEqual(ids("S1", "retomada", "C02"), ["S1", "S2"])
+        self.assertEqual(ids("S1", "retomada"), ["S1", "S2", "S3"])
+        self.assertEqual(ids("homonimo-2", "personagem"), ["S2"])
+        self.assertEqual(ids("sintetico Texto", "frase"), [])
+        self.assertEqual(self.busca(ate="C02", conhecimento="p", ciclo="b"), [])
+        self.assertEqual(len(self.busca(ate="C03", conhecimento="p", ciclo="b")), 3)
+        self.assertFalse(self.busca(ate="C03", conhecimento="p", ciclo="a"))
+        self.assertFalse(self.busca(ate="C03", conhecimento="q", ciclo="b"))
+        self.dados["convencoes"]["glossario"] = "termos.json"
+        termo = {"id": "T1", "original": "example", "idioma": "en", "traducao": "nova escolha",
+                 "estado": "preferencia", "historico": [{"forma_anterior": "sintetico"}],
+                 "visivel_apos": "C02"}
+        (self.raiz / "termos.json").write_text(json_texto({"schema": 1, "termos": [termo]}), encoding="utf-8")
+        self.segmentos[1]["termos"] = ["T1"]
+        gravar()
+        self.assertFalse(ids("T1", "termo", "C01"))
+        self.assertEqual(ids("T1", "termo", "C02"), ["S1", "S2"])
+        self.segmentos[0]["indexar"] = False
+        gravar()
+        self.assertFalse(ids("S1", "retomada"))
+        registro["obra"] = "outra"
+        with self.assertRaisesRegex(ValueError, "obra"):
+            gravar()
+
+    def test_avisos_e_recriacao(self):
+        atualizar(self.dados, self.raiz, aplicar=True)
+        self.arquivo.write_bytes(b"Nova versao")
+        resultado = buscar(self.dados, self.raiz, "sintetico", obra=self.dados["obra"], versao="E1", ate="C01")
+        self.assertTrue(resultado["atualizar_indice"])
+        for simples in (True, False):
+            (self.raiz / INDICE).unlink()
+            atualizar(self.dados, self.raiz, aplicar=True, reconstruir=True, sem_fts=simples)
+            self.assertFalse(self.busca())
+            avisos = self.busca(trabalho=True)[0]["avisos"]
+            self.assertIn("trecho_ausente", avisos)
+            self.assertIn("hash_divergente", avisos)

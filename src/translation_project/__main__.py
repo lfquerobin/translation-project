@@ -182,15 +182,42 @@ def _editorial(args):
     return int(bool(achados) and getattr(args, "estrito", False))
 
 
+def configurar_memoria(memoria, *, integrado=False):
+    acoes_memoria = memoria.add_subparsers(dest="acao", required=True)
+    atualizar = acoes_memoria.add_parser("atualizar")
+    buscar = acoes_memoria.add_parser("buscar")
+    for acao in (atualizar, buscar):
+        if not integrado:
+            _projeto(acao)
+        acao.add_argument("--sem-fts", action="store_true", help="usa a alternativa de busca simples")
+        acao.set_defaults(executar=_memoria)
+    _modo_local(atualizar)
+    atualizar.add_argument("--reconstruir", action="store_true")
+    buscar.add_argument("consulta")
+    buscar.add_argument("--obra", required=not integrado)
+    buscar.add_argument("--versao", required=not integrado)
+    buscar.add_argument("--ate", required=True, help="última unidade que pode ser revelada")
+    buscar.add_argument("--incluir-futuro", action="store_true")
+    buscar.add_argument("--incluir-trabalho", action="store_true")
+    buscar.add_argument("--limite", type=int, default=10)
+    buscar.add_argument("--tipo", choices=("texto", "frase", "termo", "personagem", "retomada"), default="texto")
+    buscar.add_argument("--conhecimento", help="ID de quem deve conhecer o acontecimento")
+    buscar.add_argument("--ciclo")
+
+
 def _memoria(args):
-    dados, raiz = abrir_projeto(args.projeto)
+    return executar_memoria(args, *abrir_projeto(args.projeto))
+
+
+def executar_memoria(args, dados, raiz):
     if args.acao == "atualizar":
         resultado = atualizar_memoria(
             dados, raiz, aplicar=args.aplicar, reconstruir=args.reconstruir, sem_fts=args.sem_fts,
         )
     else:
         resultado = buscar_memoria(
-            dados, raiz, args.consulta, obra=args.obra, versao=args.versao, ate=args.ate,
+            dados, raiz, args.consulta, obra=args.obra or dados["obra"], versao=args.versao or dados["versao"],
+            ate=args.ate, tipo=args.tipo, conhecimento=args.conhecimento, ciclo=args.ciclo,
             futuro=args.incluir_futuro, trabalho=args.incluir_trabalho, limite=args.limite, sem_fts=args.sem_fts,
         )
     print(json_texto(resultado), end="")
@@ -254,22 +281,7 @@ def main(argv=None):
     _projeto(acao)
     acao.set_defaults(executar=_editorial)
     memoria = comandos.add_parser("memoria", help="reconstrói ou consulta o índice local opcional")
-    acoes_memoria = memoria.add_subparsers(dest="acao", required=True)
-    atualizar = acoes_memoria.add_parser("atualizar")
-    buscar = acoes_memoria.add_parser("buscar")
-    for acao in (atualizar, buscar):
-        _projeto(acao)
-        acao.add_argument("--sem-fts", action="store_true", help="usa a alternativa de busca simples")
-        acao.set_defaults(executar=_memoria)
-    _modo_local(atualizar)
-    atualizar.add_argument("--reconstruir", action="store_true")
-    buscar.add_argument("consulta")
-    buscar.add_argument("--obra", required=True)
-    buscar.add_argument("--versao", required=True)
-    buscar.add_argument("--ate", required=True, help="última unidade que pode ser revelada")
-    buscar.add_argument("--incluir-futuro", action="store_true")
-    buscar.add_argument("--incluir-trabalho", action="store_true")
-    buscar.add_argument("--limite", type=int, default=10)
+    configurar_memoria(memoria)
     args = parser.parse_args(argv)
     try:
         return args.executar(args)

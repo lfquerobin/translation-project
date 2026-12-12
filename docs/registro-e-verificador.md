@@ -173,6 +173,21 @@ Mantenha `.traducao/` fora do Git. O banco é derivado e contém excertos da obr
 Teste com exemplos artificiais de arquivos válidos, registros incompletos, caminhos divergentes, falas repetidas e vistas desatualizadas. Verifique também que a regeneração preserva os textos e que um registro vazio é tratado como um projeto em preparação. A leitura das fontes e a revisão em português continuam a cargo da revisão editorial.
 
 
+#### Memória por momento narrativo
+
+Para ativar a classificação narrativa, declare `obra` e `versao` na raiz de segmentos v1, iguais aos do cadastro. Os registros v1 simples continuam com a política anterior. Um adaptador pode chamar `configurar_memoria(parser, integrado=True)` e `executar_memoria(args, dados, raiz)` de `translation_project.__main__` com a projeção v2 em memória. A raiz é a da obra, inclusive para o SQLite.
+
+1. Cadastre a unidade com ordem de leitura, edição e fontes. Dê ao segmento um ID permanente, excerto mínimo, referência, cena e `visivel_apos`. O limite é o **fim** da unidade. Durante uma cena, consulte até a última unidade terminada. Adie a liberação se o contexto exigir mais informação. Use IDs opacos e apenas rótulos, referências e comentários seguros nesse limite.
+2. Em `continuidade`, dê um ID à observação. Registre o ID do acontecimento, ciclo, ordem interna no ciclo e ponto de vista. Em `conhecimento`, liste trios de personagem, ciclo de recuperação e unidade de liberação. Use uma lista vazia na dúvida. Uma lembrança em outro ciclo exige outro trio. O resultado omite a lista, os títulos e os caminhos. Os hashes em `fontes` identificam os metadados de cada papel na unidade, sem consultar páginas remotas.
+3. Vincule `termos` aos IDs do glossário e `voz` ao ID da voz e do exemplo na mesma unidade. Declare `visivel_apos` em cada ficha e exemplo usado. O conjunto aguarda o último limite. Sem classificação do segmento ou de uma ficha vinculada, o conjunto fica oculto. Confira a edição, o escopo e a igualdade do excerto com o exemplo. Para uma identidade revelada mais tarde, use uma ficha separada.
+4. No trecho posterior, aponte `retomada.origem` para o ID do segmento inicial. Use `identica` para redação igual, `variacao_deliberada` para mudança intencional ou `semelhanca_nao_confirmada` para investigação. A consulta por origem mostra apenas relações cujas duas pontas passaram pelos filtros.
+
+Acrescente ao comando de busca acima `--tipo frase` para sequência literal no português, ignorando caixa. Com `--tipo personagem`, passe o ID exato da voz, do falante confirmado ou do ponto de vista. Com `--tipo retomada`, passe o ID de origem. Combine `--conhecimento ID --ciclo ID` para limitar ao que esse personagem sabe. Os resultados seguem a ordem de leitura.
+
+Ao mudar uma decisão, preserve a forma anterior em `historico`, atualize o índice e consulte `--tipo termo` com o ID. Confira os vínculos e as coincidências de forma atual, anterior ou variante nos excertos classificados. A busca ampla `glossario afetadas` percorre capítulos inteiros sem limite de revelação. Nenhuma das consultas altera o português.
+
+Use `historica: true` para evidência reaproveitada. O campo opcional `hash_observado` é o SHA-256 do texto UTF-8 sem BOM, com quebras LF. Reserve `hash_texto` do segmento para os bytes efetivamente revisados. O hash retornado pela consulta é o atual. Se `atualizar_indice` for verdadeiro, atualize e repita a busca. Com `--incluir-trabalho`, verifique também os avisos de evidência histórica, trecho ausente ou hash divergente antes de reutilizar uma passagem.
+
 ## Verificador de EPUB e Markdown
 
 Preencha o [inventário do volume](../modelos/epub/inventario-epub.json) ao lado do sumário em Markdown. Consulte o [schema dos inventários](../schemas/inventario-epub.schema.json).

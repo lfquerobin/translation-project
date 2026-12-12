@@ -166,9 +166,127 @@
                 }
               }
             }
+          },
+          "historica": {
+            "type": "boolean"
+          },
+          "hash_observado": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "voz": {
+            "type": "object",
+            "required": [
+              "id",
+              "exemplo"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "exemplo": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "retomada": {
+            "type": "object",
+            "required": [
+              "origem",
+              "tipo"
+            ],
+            "properties": {
+              "origem": {
+                "type": "string",
+                "minLength": 1
+              },
+              "tipo": {
+                "enum": [
+                  "identica",
+                  "variacao_deliberada",
+                  "semelhanca_nao_confirmada"
+                ]
+              }
+            }
+          },
+          "continuidade": {
+            "type": "object",
+            "required": [
+              "id",
+              "ciclo",
+              "acontecimento",
+              "ponto_de_vista",
+              "ordem_interna",
+              "conhecimento"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "ciclo": {
+                "type": "string",
+                "minLength": 1
+              },
+              "acontecimento": {
+                "type": "string",
+                "minLength": 1
+              },
+              "ponto_de_vista": {
+                "type": "string",
+                "minLength": 1
+              },
+              "ordem_interna": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "conhecimento": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "personagem",
+                    "ciclo",
+                    "visivel_apos"
+                  ],
+                  "properties": {
+                    "personagem": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "ciclo": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "visivel_apos": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
+    },
+    "obra": {
+      "type": "string",
+      "minLength": 1
+    },
+    "versao": {
+      "type": "string",
+      "minLength": 1
     }
+  },
+  "dependentRequired": {
+    "obra": [
+      "versao"
+    ],
+    "versao": [
+      "obra"
+    ]
   }
 }

@@ -7,6 +7,7 @@ import sqlite3
 import unicodedata
 
 from .arquivos import json_texto, ler_json
+from .editorial import _aplicavel, _padrao, _variantes, abrir_editorial, validar_glossario, validar_vozes
 from .epub import caminho_registro
 from .registro import calcular_status, indice_unico, lista, objeto, texto, validar_hash
 
@@ -18,6 +19,76 @@ PALAVRAS = re.compile(r"[^\W_]+")
 
 def _normalizar(valor):
     return unicodedata.normalize("NFC", valor).casefold()
+
+
+def _fichas(dados, raiz):
+    glossario = abrir_editorial(dados, raiz, "glossario")
+    vozes = abrir_editorial(dados, raiz, "vozes")
+    return (validar_glossario(glossario) if glossario else {},
+            validar_vozes(vozes, dados) if vozes else {})
+
+
+def _narrativa(entrada, item, unidade, unidades, fichas, excluidas):
+    """O conjunto excerto + fichas só fica disponível no último limite declarado."""
+    termos, vozes = fichas
+    versao = entrada["versao"]
+
+    def liberar(ficha):
+        limite = ficha.get("visivel_apos")
+        if not limite or limite in excluidas or ficha.get("indexar", True) is not True:
+            return False
+        if limite not in unidades or not _aplicavel(ficha, unidade, versao):
+            raise ValueError("Ficha incompatível com a unidade ou a edição.")
+        if (unidades[limite].get("edicao") or versao) != versao:
+            raise ValueError("Revelação de outra edição.")
+        entrada["ordem_visivel"] = max(entrada["ordem_visivel"], unidades[limite]["ordem"])
+        return True
+
+    c = objeto(item["continuidade"], "continuidade")
+    campos = ("id", "ciclo", "acontecimento", "ponto_de_vista")
+    entrada["continuidade"] = {k: texto(c.get(k), k) for k in campos}
+    texto(entrada["cena"], "cena")
+    if type(c.get("ordem_interna")) is not int or c["ordem_interna"] < 1:
+        raise ValueError("Ordem interna inválida.")
+    entrada["continuidade"]["ordem_interna"] = c["ordem_interna"]
+    entrada["_saberes"] = []
+    for saber in lista(c.get("conhecimento"), "conhecimento"):
+        saber = objeto(saber, "saber")
+        limite = texto(saber.get("visivel_apos"), "saber.visivel_apos")
+        if limite not in unidades or (unidades[limite].get("edicao") or versao) != versao:
+            raise ValueError("Limite de conhecimento incompatível.")
+        if limite not in excluidas:
+            entrada["_saberes"].append((texto(saber.get("personagem"), "personagem"),
+                                        texto(saber.get("ciclo"), "ciclo"), unidades[limite]["ordem"]))
+    entrada["decisoes"] = []
+    for chave in entrada["termos"]:
+        if chave not in termos:
+            raise ValueError("Termo desconhecido na memória.")
+        termo = termos[chave]
+        if not liberar(termo):
+            return False
+        entrada["decisoes"].append({k: termo.get(k) for k in ("id", "original", "traducao", "estado", "contexto")})
+    if "voz" in item:
+        link = objeto(item["voz"], "voz")
+        voz = vozes.get(link.get("id"))
+        if not voz:
+            raise ValueError("Voz desconhecida na memória.")
+        ex = next((e for e in voz.get("exemplos", []) if e["id"] == link.get("exemplo")), None)
+        if not ex or ex.get("unidade") != unidade["id"] or ex.get("traducao") != entrada["traducao"]:
+            raise ValueError("Exemplo de voz incompatível com o segmento.")
+        if not liberar(voz) or not liberar(ex):
+            return False
+        entrada["voz"] = {"id": voz["id"], "nome": voz["nome"], "exemplo": ex["id"],
+                          "estado": ex["estado"], "situacao": ex.get("situacao"),
+                          "interlocutor": ex.get("interlocutor")}
+    if "retomada" in item:
+        r = objeto(item["retomada"], "retomada")
+        if r.get("tipo") not in ("identica", "variacao_deliberada", "semelhanca_nao_confirmada"):
+            raise ValueError("Tipo de retomada inválido.")
+        entrada["_relacao"] = {"origem": texto(r.get("origem"), "origem"), "tipo": r["tipo"]}
+    entrada.pop("arquivo")
+    entrada.pop("alinhamento")
+    return True
 
 
 def _segmentos(dados, raiz):
@@ -34,7 +105,16 @@ def _segmentos(dados, raiz):
         raise ValueError("A política de exclusão contém unidades desconhecidas.")
     entradas = {}
     textos_salvos = {}
-    for item in indice_unico(registro.get("segmentos"), "segmentos").values():
+    itens = indice_unico(registro.get("segmentos"), "segmentos")
+    narrativa = "obra" in registro or "versao" in registro or any(
+        {"continuidade", "voz", "retomada", "hash_observado"} & i.keys() for i in itens.values()
+    )
+    if narrativa:
+        if registro.get("obra") != obra or registro.get("versao") != dados.get("versao"):
+            raise ValueError("Memória de outra obra ou versão.")
+        fichas = _fichas(dados, raiz)
+        indice_unico([i["continuidade"] for i in itens.values() if "continuidade" in i], "continuidade")
+    for item in itens.values():
         id_unidade = texto(item.get("unidade"), "segmento.unidade")
         if id_unidade not in unidades:
             raise ValueError(f"Unidade desconhecida no segmento {item['id']}: {id_unidade}")
@@ -45,6 +125,9 @@ def _segmentos(dados, raiz):
         unidade = unidades[id_unidade]
         estado = estados[id_unidade]
         versao = texto(unidade.get("edicao") or dados.get("versao"), "versao")
+        if narrativa and (not item.get("continuidade") or not item.get("visivel_apos")
+                          or versao != registro["versao"] or item["visivel_apos"] in excluidas):
+            continue
         limite = item.get("visivel_apos", id_unidade)
         if limite not in unidades:
             raise ValueError(f"Limite narrativo desconhecido no segmento {item['id']}.")
@@ -81,17 +164,31 @@ def _segmentos(dados, raiz):
                 ids = lista(alinhamento.get(lado), f"segmento.alinhamento.{lado}")
                 if not ids or any(not isinstance(i, str) or not i for i in ids) or len(ids) != len(set(ids)):
                     raise ValueError(f"IDs de alinhamento inválidos no segmento {item['id']}.")
+        if id_unidade not in textos_salvos:
+            arquivo = caminho_registro(raiz, unidade["arquivo"])
+            textos_salvos[id_unidade] = arquivo.read_text(encoding="utf-8-sig") if arquivo.is_file() else ""
+        salvo = textos_salvos[id_unidade]
+        avisos = []
         status = "em_trabalho"
+        if not hash_atestado:
+            avisos.append("sem_hash_de_revisao")
         if hash_atestado and hash_atestado != estado["hash_texto"]:
             status = "desatualizada"
-        elif hash_atestado and estado["estado"] == "revisada_edicao_trabalho":
-            if id_unidade not in textos_salvos:
-                arquivo = caminho_registro(raiz, unidade["arquivo"])
-                textos_salvos[id_unidade] = arquivo.read_text(encoding="utf-8-sig")
-            if traducao.replace("\r\n", "\n") in textos_salvos[id_unidade]:
-                status = "revisada_edicao_trabalho"
+            avisos.append("hash_divergente")
+        if traducao.replace("\r\n", "\n") not in salvo:
+            avisos.append("trecho_ausente")
+        elif not avisos and estado["estado"] == "revisada_edicao_trabalho":
+            status = "revisada_edicao_trabalho"
+        if "hash_observado" in item:
+            validar_hash(item["hash_observado"], "hash_observado")
+            if sha256(salvo.encode()).hexdigest() != item["hash_observado"]:
+                avisos.append("texto_alterado")
+        if item.get("historica"):
+            avisos.append("evidencia_historica")
+        if avisos and status != "desatualizada":
+            status = "em_trabalho"
         entrada = {
-            "id": item["id"], "unidade": id_unidade, "ordem": unidade["ordem"], "ordem_visivel": ordem_visivel,
+            "avisos": avisos, "id": item["id"], "unidade": id_unidade, "ordem": unidade["ordem"], "ordem_visivel": ordem_visivel,
             "arquivo": unidade["arquivo"], "obra": obra, "versao": versao, "estado": status,
             "fidelidade_original": estado["revisoes"]["fidelidade_original"]["estado"],
             "hash_texto": estado["hash_texto"], "referencia": referencia, "original": original,
@@ -99,6 +196,23 @@ def _segmentos(dados, raiz):
             **{campo: item.get(campo) for campo in campos_contexto},
             "falante": falante, "termos": termos, "alinhamento": alinhamento,
         }
+        if narrativa:
+            if not _narrativa(entrada, item, unidade, unidades, fichas, excluidas):
+                continue
+            # URLs e caminhos podem conter títulos ainda não classificados.
+            entrada["edicao_trabalho"] = unidade["edicao_trabalho"]
+            entrada["fontes"] = {k: sha256(json_texto(f).encode()).hexdigest()
+                                 for k, f in unidade["fontes"].items() if f}
+            if falante:
+                entrada["falante"] = {"estado": falante["estado"]}
+                if falante["estado"] == "confirmado":
+                    entrada["falante"]["id"] = falante["id"]
+            if rel := entrada.get("_relacao"):
+                origem = itens.get(rel["origem"])
+                if not origem or unidades[origem["unidade"]]["ordem"] > unidade["ordem"] or origem == item:
+                    raise ValueError("Origem de retomada inválida.")
+                if rel["tipo"] == "identica" and origem["traducao"] != traducao:
+                    raise ValueError("Retomada idêntica com redações diferentes.")
         combinado = " ".join(v for v in (original, intermediaria, traducao, *(item.get(c) for c in campos_contexto)) if v)
         # Os itens aprovados são recalculados na busca. Um índice obsoleto nunca atesta aprovação.
         digest = sha256(json_texto(entrada).encode("utf-8")).hexdigest()
@@ -196,7 +310,46 @@ def atualizar(dados, raiz, *, aplicar=False, reconstruir=False, sem_fts=False):
             "removidos": len(remover), "fts": fts and not sem_fts, "indice": INDICE}
 
 
-def buscar(dados, raiz, consulta, *, obra, versao, ate, futuro=False, trabalho=False, limite=10, sem_fts=False):
+def _impacto(dados, raiz, consulta, unidades, versao, ordem):
+    """Restringe a procura de formas aos excertos já liberados pela consulta."""
+    registro = abrir_editorial(dados, raiz, "glossario")
+    termo = validar_glossario(registro).get(consulta) if registro else None
+    if not termo or termo.get("indexar", True) is not True:
+        return None
+    limite = termo.get("visivel_apos")
+    if limite not in unidades or limite in dados["convencoes"]["memoria"].get("excluir_unidades", []):
+        return None
+    if unidades[limite]["ordem"] > ordem or (unidades[limite].get("edicao") or dados["versao"]) != versao:
+        return None
+    formas = [termo["traducao"], *_variantes(termo, "variantes_aceitas"), *_variantes(termo, "variantes_alerta")]
+    formas.extend(e["forma_anterior"] for e in termo.get("historico", []) if "forma_anterior" in e)
+    padrao = _padrao(formas, termo.get("sensivel_caixa", False))
+    return lambda e: ("continuidade" in e and _aplicavel(termo, unidades[e["unidade"]], versao)
+                      and padrao.search(e["traducao"]))
+
+
+def _corresponde(entrada, tipo, consulta, impacto):
+    if tipo == "retomada":
+        return entrada["id"] == consulta or entrada.get("_relacao", {}).get("origem") == consulta
+    if tipo == "termo":
+        return consulta in entrada["termos"] or (impacto and impacto(entrada))
+    if tipo == "personagem":
+        voz = entrada.get("voz", {})
+        falante = entrada.get("falante") or {}
+        return (consulta == voz.get("id") or
+                consulta == entrada.get("continuidade", {}).get("ponto_de_vista") or
+                (falante.get("estado") == "confirmado" and consulta == falante.get("id")))
+    if tipo == "frase":
+        return _normalizar(consulta) in _normalizar(entrada["traducao"])
+    return True
+
+
+def buscar(dados, raiz, consulta, *, obra, versao, ate, futuro=False, trabalho=False, limite=10, sem_fts=False,
+           tipo="texto", conhecimento=None, ciclo=None):
+    if tipo not in ("texto", "frase", "termo", "personagem", "retomada"):
+        raise ValueError("Tipo de busca desconhecido.")
+    if bool(conhecimento) != bool(ciclo):
+        raise ValueError("Use --conhecimento e --ciclo juntos.")
     entradas, unidades, obra_atual = _segmentos(dados, raiz)
     texto(versao, "versao")
     if obra != obra_atual or ate not in unidades:
@@ -209,7 +362,7 @@ def buscar(dados, raiz, consulta, *, obra, versao, ate, futuro=False, trabalho=F
         raise ValueError("Use entre 1 e 20 termos de busca e limite de 1 a 20 resultados.")
     ordem = max(u["ordem"] for u in unidades.values()) if futuro else unidades[ate]["ordem"]
     filtro = """s.obra=? AND s.versao=? AND s.ordem_visivel<=? AND
-                (s.estado='revisada_edicao_trabalho' OR (? AND s.estado='em_trabalho'))"""
+                (s.estado='revisada_edicao_trabalho' OR (? AND s.estado IN ('em_trabalho','desatualizada')))"""
     valores = (obra, versao, ordem, trabalho)
     caminho = caminho_registro(raiz, INDICE)
     with _conexao(caminho, leitura=True) as db:
@@ -218,32 +371,61 @@ def buscar(dados, raiz, consulta, *, obra, versao, ate, futuro=False, trabalho=F
         fts = (not sem_fts and _tem_tabela(db, "busca_fts") and not _fts_pendente(db)
                and _executar_fts(db, "SELECT rowid FROM busca_fts LIMIT 0"))
         encontrados = []
-        if fts:
+        if tipo != "texto":
+            encontrados = db.execute(
+                f"SELECT s.id, s.digest FROM segmentos s WHERE {filtro} ORDER BY s.id", valores,
+            ).fetchall()
+        elif fts:
             expressao = " AND ".join(f'"{t}"' for t in termos)
             encontrados = db.execute(
                 f"""SELECT s.id, s.digest FROM busca_fts JOIN segmentos s ON busca_fts.id=s.id
                     WHERE {filtro} AND busca_fts MATCH ? ORDER BY rank, s.id""", (*valores, expressao),
             ).fetchall()
-        if not encontrados:
+        if not encontrados and tipo == "texto":
             trechos = " AND ".join("instr(s.busca, ?) > 0" for _ in termos)
             encontrados = db.execute(
                 f"SELECT s.id, s.digest FROM segmentos s WHERE {filtro} AND {trechos} ORDER BY s.id",
                 (*valores, *termos),
             ).fetchall()
-    resultados = []
+    impacto = _impacto(dados, raiz, consulta, unidades, versao, ordem) if tipo == "termo" else None
+    visiveis = {}
+    pendente = False
     for id, digest in encontrados:
-        if id not in entradas or entradas[id][2] != digest:
+        if id not in entradas:
             continue
         entrada = entradas[id][0]
-        estados = {"revisada_edicao_trabalho", "em_trabalho"} if trabalho else {"revisada_edicao_trabalho"}
-        if (entrada["estado"] not in estados or entrada["versao"] != versao
-                or entrada["obra"] != obra or entrada["ordem_visivel"] > ordem):
+        if (entrada["versao"] != versao or entrada["obra"] != obra or entrada["ordem_visivel"] > ordem):
             continue
-        resumo = dict(entrada)
+        if conhecimento and not any(p == conhecimento and c == ciclo and o <= ordem
+                                    for p, c, o in entrada.get("_saberes", [])):
+            continue
+        if not _corresponde(entrada, tipo, consulta, impacto):
+            continue
+        if entradas[id][2] != digest:
+            pendente = True
+            continue
+        if trabalho or entrada["estado"] == "revisada_edicao_trabalho":
+            visiveis[id] = entrada
+
+    resultados = []
+    for id, entrada in sorted(visiveis.items(), key=lambda par: (par[1]["ordem"], par[0])):
+        resumo = {k: v for k, v in entrada.items() if not k.startswith("_")}
+        if tipo == "retomada":
+            rel = entrada.get("_relacao")
+            if consulta not in visiveis:
+                continue
+            if id != consulta:
+                resumo["retomada"] = rel
+        if tipo == "termo":
+            if consulta in entrada["termos"]:
+                resumo["motivo"] = f"Passagem vinculada à decisão {consulta}. Conferir no contexto."
+            else:
+                resumo["motivo"] = f"Forma atual, variante ou anterior de {consulta}. Verificar possível homônimo."
         for campo in ("original", "intermediaria", "traducao", "contexto", "interlocutor", "cena", "referencia"):
             if resumo[campo] and len(resumo[campo]) > 240:
                 resumo[campo] = resumo[campo][:237] + "…"
         resultados.append(resumo)
         if len(resultados) == limite:
             break
-    return {"schema": 1, "obra": obra, "versao": versao, "ate": ate, "inclui_futuro": futuro, "resultados": resultados}
+    return {"schema": 1, "obra": obra, "versao": versao, "ate": ate, "inclui_futuro": futuro, "resultados": resultados,
+            "atualizar_indice": pendente}
