@@ -5,8 +5,8 @@
 
 ## Histórico de revisão
 
-| Unidade | Etapa | Data | Escopo ou evidência | Limitação |
-| --- | --- | --- | --- | --- |
+| Unidade e versão | Etapa e fonte | Data | Cena, intervalo e última passagem confirmada | Evidência ou impedimento | Próximo trecho ou ação |
+| --- | --- | --- | --- | --- | --- |
 
 Na cobertura, indique se a tradução é parcial ou integral e se está em versão de trabalho. Nas revisões, use **pendente**, **parcial**, **concluída** ou **inaplicável**, conforme o caso. Em cotejos parciais, informe o trecho conferido no histórico. Registre questões de atribuição nas [pendências](PENDÊNCIAS.md). Em trabalhos reaproveitados, indique o que veio do histórico e a evidência disponível.
 

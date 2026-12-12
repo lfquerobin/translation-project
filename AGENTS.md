@@ -39,7 +39,7 @@ Leia o guia central e o `AGENTS.md` da obra. Use as convenções locais para edi
 | Preparar volume EPUB | [Guia de EPUB](docs/traduzir-epub.md), inventário e convenções de imagens. |
 | Migrar, validar, gerar vistas ou buscar memória | [Guia de registro e verificador](docs/registro-e-verificador.md) e registros canônicos da obra. |
 
-Ao retomar, identifique a unidade e a edição, compare o hash salvo com o registrado quando houver e confira a fonte e o estado de cada etapa. Use apenas o contexto disponível no ponto narrativo. Só reutilize uma revisão anterior quando a evidência indicar o escopo e sua vigência. Antes de editar uma passagem em revisão, localize a evidência e, depois da edição, confira a passagem integral. Siga as passadas abaixo e registre data, escopo e, quando o formato comportar, hash das etapas efetivamente realizadas.
+Escolha a atividade no [roteiro de tradução e revisão](docs/fluxo.md). Consulte ali os critérios de retomada, leitura independente e reaproveitamento de evidências.
 
 ## Traduzir e aprovar por capítulo
 
@@ -47,16 +47,22 @@ Trate cada capítulo como uma unidade de tradução e aprovação. Prólogos, ep
 
 Desde a primeira redação editorial, trabalhe cada unidade para entrega em versão final, com atenção à precisão do sentido, à voz, ao ritmo e à naturalidade. Reserve a indicação de versão final para a unidade que concluiu todas as etapas pela edição de trabalho. Registre separadamente o alcance do cotejo com o original.
 
-1. **Preparação e tradução.** Localize o capítulo inteiro na edição de trabalho, incluindo as continuações, notas, imagens e separadores. Leia a fonte e produza uma versão em português que cubra toda a unidade.
-2. **Fidelidade e cobertura.** Faça uma passada separada pela fonte, do início ao fim do capítulo, comparando parágrafos, falas, notas e quebras de cena. Procure saltos de parágrafo, frases cortadas, duplicações e alterações de sentido. Confira nomes, tratamentos, negações, números, agentes e ordem dos acontecimentos. Se uma passagem foi dividida ou reunida no português, confira todas as frases correspondentes. Registre separadamente o alcance do cotejo com cada fonte.
-3. **Naturalidade.** Leia o português continuamente, com a fonte fechada, verificando ritmo, transições, clareza, registro e voz. Depois, coteje as passagens reformuladas para confirmar o sentido. Dê atenção a falas curtas, gritos, interrupções e mudanças de falante.
-4. **Conferência da versão salva.** Revise cabeçalho, formatação, nomes, diálogos, notas e posição das imagens. Execute o verificador, quando houver, e investigue cada aviso da unidade. Registre a evidência de diferenças legítimas, como dividir a fala e a narração em parágrafos separados.
+As dez passagens organizam a leitura. Registre os resultados nas etapas existentes, sem criar dez aprovações.
 
-Antes de corrigir uma passagem, confira a redação vigente e localize a evidência na fonte ou na cena. Diferencie um problema demonstrável de uma alternativa plausível. Edite apenas o necessário e confira a passagem inteira após o ajuste. Em revisão em lote, confirme que o texto ainda é o mesmo que foi analisado antes de aplicar a correção.
+1. **Preparação.** Delimite unidade, edição, fontes, cena anterior, decisões e pendências conforme [Preparar a tradução](#preparar-a-tradução).
+2. **Leitura integral.** Confirme a correspondência pelos limites e leia o original e a intermediária disponível por inteiro. Em revisão, leia também o português vigente.
+3. **Redação.** Traduza em português literário natural, mantendo intenção e voz. Em revisão, preserve soluções defensáveis.
+4. **Fidelidade.** Volte a cada fonte do início ao fim. Confira sujeitos, ações, referentes, negações, quantificadores, intensidade, certeza, ambiguidades, tempo e causalidade.
+5. **Cobertura.** Alinhe cenas, limites, separadores, notas e imagens nas versões pertinentes. Confira todas as frases mesmo em parágrafos reunidos ou divididos. Procure omissões, duplicações e cortes.
+6. **Falantes.** Confira atribuições, interrupções, pensamentos, citações e anonimato conforme [Traduzir prosa e diálogos](#traduzir-prosa-e-diálogos).
+7. **Vozes.** Compare registro e tratamento com o interlocutor, a situação e a evolução das relações.
+8. **Naturalidade.** Leia o português continuamente sem a fonte à vista. Ouça o ritmo das transições, das falas curtas, dos gritos e das trocas de falante.
+9. **Continuidade.** Confira termos, repetições intencionais e retomadas entre cenas ou ciclos, respeitando o conhecimento disponível naquele instante.
+10. **Finalização.** Recoteje cada passagem alterada. Reabra o arquivo salvo e confira cabeçalho, nomes, diálogos, notas e posição das imagens. Registre evidências, execute os verificadores disponíveis e revise a entrega. Justifique diferenças legítimas, como a separação de fala e narração.
 
 ## Registrar e entregar
 
-- Marque uma unidade como revisada pela edição de trabalho depois de conferir sua cobertura integral, concluir o cotejo com essa edição, reler o português e registrar a conferência da versão salva. Indique separadamente o que foi cotejado com o original e o que segue pendente. Quando uma dúvida puder alterar o sentido ou a cobertura, mantenha a etapa correspondente aberta.
+- Marque uma unidade como revisada pela edição de trabalho depois de conferir sua cobertura integral, concluir o cotejo com essa edição, conferir falantes, notas e imagens aplicáveis, reler o português e registrar a conferência da versão salva, sem bloqueios da obra. Indique separadamente o que foi cotejado com o original e o que segue pendente. Quando uma dúvida puder alterar o sentido ou a cobertura, mantenha a etapa correspondente aberta.
 - Entregue um volume como revisado somente depois de conferir no acompanhamento todas as unidades do volume e verificar o conjunto salvo, incluindo sumário, imagens e extras. Se houver unidades em versão de trabalho, identifique o volume e essas unidades como versão de trabalho.
 - Registre decisões reutilizáveis com o termo no original, a forma adotada, o contexto, a versão, a unidade da obra e uma referência verificável. Distinga erro da fonte intermediária confirmado pelo original, adaptação deliberada e interpretação incerta. Ao mudar uma decisão do glossário, localize as passagens afetadas e confira o impacto no contexto.
 - Registre a cobertura da tradução, o cotejo com o original, o cotejo com a intermediária quando houver e a releitura em português como etapas distintas. Identifique a primeira passagem automatizada como versão de trabalho. Informe o trecho conferido quando o cotejo for parcial.

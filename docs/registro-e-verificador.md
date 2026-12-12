@@ -4,7 +4,7 @@ Use esta estrutura como referência ao automatizar um projeto. O [modelo inicial
 
 ## Registro da obra
 
-O exemplo histórico abaixo usa o schema central v1. Novos projetos que adotarem automação podem usar o [schema central v2](../schemas/projeto-v2.schema.json). Re:Zero usa um esquema próprio e pode manter seu verificador durante a adoção gradual. Seus campos `capitulos`, `ocorrencias_anonimas` e `revisoes.fidelidade` precisam de um mapeamento próprio com revisão do alcance de cada evidência.
+O exemplo histórico abaixo usa o schema central v1. Novos projetos que adotarem automação podem usar o [schema central v2](../schemas/projeto-v2.schema.json). Re:Zero mantém esquema e verificador próprios. O [adaptador da obra](https://github.com/lfquerobin/rezero-webnovel/blob/main/README.md#integração-central) projeta as evidências em memória. Consulte o [roteiro editorial](fluxo.md) para relacionar passagens e estados.
 
 Escolha um esquema e documente a versão. Um `projeto.json` inicial pode ser:
 
@@ -46,7 +46,7 @@ Use `cobertura` para registrar se a unidade tem tradução integral ou parcial e
 ### Revisões e vigência no schema central v2
 
 - A unidade mantém um ID ao ser renomeada. Registre `ordem`, `tipo`, `fontes`, `edicao_trabalho` como o papel `original` ou `intermediaria`, e o histórico em ordem de inclusão. Campos desconhecidos permanecem `null` ou ausentes. Use a referência da edição de trabalho também nas evidências de naturalidade, falantes e formato para detectar mudanças nessa edição.
-- Um evento de revisão tem `id`, `etapa` e `estado`. Revisões concluídas exigem `data`, `escopo: "integral"`, `hash_texto` e `evidencias`. Revisões parciais usam uma lista de intervalos em `escopo`. Registre o responsável quando conhecido. A revisão de formato usa `arquivo_conferido`. Use `motivo` ao registrar uma etapa inaplicável.
+- Um evento de revisão tem `id`, `etapa` e `estado`. Revisões concluídas exigem `data`, `escopo: "integral"`, `hash_texto` e `evidencias`. Revisões parciais também exigem data, hash e evidências. Em `escopo`, use uma lista não vazia de intervalos descritos em texto. Registre o responsável quando conhecido. A revisão de formato usa `arquivo_conferido`. Use `motivo` ao registrar uma etapa inaplicável.
 - O objeto `fonte` da revisão informa `papel`, `referencia`, `edicao` e o SHA-256 dos bytes da fonte local ou captura, quando existente. Sem captura, o estado deriva do registro editorial e da referência declarada. Uma URL não comprova a permanência do conteúdo remoto. A ferramenta nunca consulta a rede.
 - `cobertura` integral e inspeções `imagens` ou `notas` concluídas usam `hash_texto`. Registre `motivo` e `hash_texto` ao dispensar falantes, imagens ou notas. Uma unidade revisada exige cotejo integral com a edição de trabalho, releitura, formato, falantes quando aplicável e ausência de dúvida bloqueante. O cotejo original continua visível mesmo quando a edição de trabalho é outra.
 - Se a obra usar volumes, registre cada ID em `volumes` e associe as unidades. Liste os arquivos de conjunto, como sumário e inventário, em `arquivos_conjunto`. Após conferir o conjunto, registre a data, as evidências e o `hash_conjunto` exibido pelo status no objeto `conjunto`, sob a chave `hash`.

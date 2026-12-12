@@ -3,6 +3,7 @@
 Guia para criar e manter projetos de tradução literária para o português brasileiro. Cada obra ou versão em trabalho tem seu próprio repositório, com os textos, as fontes, o glossário e o registro das revisões.
 
 - [Guia editorial](AGENTS.md)
+- [Roteiro para traduzir, revisar e retomar](docs/fluxo.md)
 - [Como criar um projeto e preencher os arquivos](docs/criar-projeto.md)
 - [Como traduzir um EPUB para Markdown](docs/traduzir-epub.md)
 - [Inventário e verificação de EPUB](docs/registro-e-verificador.md#verificador-de-epub-e-markdown)

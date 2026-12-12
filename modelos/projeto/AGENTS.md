@@ -16,6 +16,10 @@ Abra e leia o [guia editorial do Projeto de Tradução](https://github.com/lfque
 
 Confirme as convenções relevantes antes de salvar a primeira unidade. Registre as escolhas neste arquivo e consulte [LINKS.md](LINKS.md) para as fontes da obra.
 
+## Trabalho por unidade
+
+Siga o [roteiro por atividade](https://github.com/lfquerobin/translation-project/blob/main/docs/fluxo.md). Defina aqui quais fontes e pendências impedem a aprovação. Registre a retomada no [acompanhamento](ACOMPANHAMENTO.md) ou, se houver vistas geradas, no cadastro que as alimenta. Identifique neste guia o cadastro e os comandos locais ao adotar automação.
+
 ## Versionamento
 
 Ao concluir alterações, faça commit neste repositório e envie os commits ao GitHub pelo remoto `origin`, seguindo o fluxo de branches da obra. Faça o mesmo em cada repositório afetado, sem pedir nova confirmação. Confira o envio. Se falhar, preserve os commits locais e informe a causa.
