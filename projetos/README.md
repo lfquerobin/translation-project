@@ -2,7 +2,7 @@
 
 | Projeto | Versão | Situação |
 | --- | --- | --- |
-| [Re:Zero](https://github.com/lfquerobin/rezero-webnovel) | Web novel | Tradução em andamento |
+| [Re:Zero](https://github.com/lfquerobin/rezero-webnovel) | Web novel | [Em tradução](https://github.com/lfquerobin/rezero-webnovel/blob/main/README.md#retomada) · [Painel](https://github.com/lfquerobin/rezero-webnovel/blob/main/PAINEL.md) |
 
 Adicione uma linha ao criar um repositório para outro projeto. Registre a versão da obra quando ela estiver definida.
 

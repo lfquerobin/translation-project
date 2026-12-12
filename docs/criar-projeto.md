@@ -4,12 +4,12 @@ Use um repositório próprio para cada obra ou versão em trabalho. O [guia edit
 
 ## 1. Preparar o repositório
 
-1. Crie ou clone o repositório da obra. Copie os arquivos de [modelos/projeto](../modelos/projeto/) para a raiz dele, mantendo os nomes. Preencha os campos que já podem ser confirmados e indique os que estão a definir.
+1. Crie ou clone o repositório da obra. Escolha o [modo de criação](../README.md#início-rápido). No modo manual, copie os arquivos de [modelos/projeto](../modelos/projeto/) para a raiz dele, mantendo os nomes. Preencha os campos que já podem ser confirmados e indique os que estão a definir.
 2. Identifique a edição ou versão, o idioma de origem e o idioma de destino. Registre a fonte original e, se usada, a intermediária em `LINKS.md`. Uma obra pode ficar em preparação até que essas fontes sejam definidas.
 3. No `AGENTS.md` local, mantenha o link para o guia geral e escreva as convenções da obra. Registre a divisão dos textos, os nomes dos arquivos, o cabeçalho, as marcas de diálogo e a forma de indicar status e pendências.
 4. Adicione a obra ao [índice do projeto principal](../projetos/README.md), com o link do repositório, a versão quando conhecida e a situação atual.
 
-O comando local `traducao init --projeto "/caminho/obra" --dry-run` mostra quais modelos seriam copiados. Use `--aplicar` para criá-los, preservando arquivos existentes. Para começar com o registro central e duas vistas geradas, acrescente `--estruturado`. Essa escolha é opcional e o comando não configura remoto.
+O comando local `traducao init --projeto "../Minha obra" --dry-run` mostra quais modelos seriam copiados. Use `--aplicar` para criá-los, preservando arquivos existentes. Para começar com o registro central e duas vistas geradas, acrescente `--estruturado`. Essa escolha é opcional e o comando não configura remoto.
 
 ## 2. Arquivos iniciais
 
@@ -56,5 +56,5 @@ Siga o [roteiro por atividade](fluxo.md), inclusive em projetos só com Markdown
 - A edição e as fontes da unidade foram identificadas e registradas.
 - As convenções locais estão concretas o suficiente para salvar e conferir a unidade.
 - O texto integral foi salvo e seu caminho está no acompanhamento.
-- Cada capítulo ou extra que será entregue como revisado tem cobertura integral, cotejo com a edição de trabalho, releitura do português e conferência da versão salva registrados. Se o cotejo com o original ficou pendente ou parcial, a entrega identifica a fonte ou o trecho indisponível.
+- Cada capítulo ou extra que será entregue como revisado tem cobertura integral, cotejo com a edição de trabalho, releitura do português, falantes, imagens e notas aplicáveis e conferência da versão salva registrados, sem bloqueios. Se o cotejo com o original ficou pendente ou parcial, a entrega identifica a fonte ou o trecho indisponível.
 - Os links locais abrem. Se houver vistas geradas, elas conferem com o registro. A sincronização segue o fluxo autorizado para o repositório da obra.

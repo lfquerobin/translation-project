@@ -10,23 +10,37 @@ Guia para criar e manter projetos de tradução literária para o português bra
 - [Modelos iniciais copiáveis](modelos/projeto/)
 - [Registro estruturado e verificador](docs/registro-e-verificador.md)
 - [Índice de projetos](projetos/README.md)
-- [Progresso da implementação](docs/implementacao.md)
+- [Histórico técnico](docs/implementacao.md)
 
 O guia reúne práticas adotadas no trabalho com *Re:Zero*. As convenções de uma obra ficam no seu próprio repositório e podem variar conforme a edição, os idiomas e a forma de publicação.
+
+## Início rápido
+
+1. Leia o [guia editorial](AGENTS.md) e defina a edição e as fontes no [roteiro de criação](docs/criar-projeto.md). Para trabalhar só em Markdown, copie os sete [modelos](modelos/projeto/) para uma raiz vazia e preencha as convenções. Esse caminho dispensa Python.
+2. Para automatizar, use Python 3.10 ou superior. Na raiz de `translation-project`, simule a criação em uma pasta nova no PowerShell.
+
+   ```powershell
+   python -B -m src.translation_project init --projeto "../Minha obra" --estruturado --dry-run
+   ```
+
+   Confira o destino e a lista. Troque `--dry-run` por `--aplicar` para criar o cadastro v2 e os documentos. Edite `projeto.json` e gere as vistas conforme o [contrato](docs/registro-e-verificador.md#vistas-e-migração). O comando preserva arquivos existentes, inclusive vistas manuais. Escolha o modo antes de copiar modelos.
+3. Registre a obra no [índice](projetos/README.md). Para retomar uma obra existente, abra seu README e escolha a atividade no [fluxo](docs/fluxo.md). Confira se ela usa um adaptador próprio antes de executar comandos de escrita.
 
 ## Testes locais
 
 Com Python 3.10 ou mais recente, execute na raiz do guia:
 
-```sh
+```powershell
 python -B -m unittest discover -s tests -v
 ```
 
 Os testes usam EPUBs sintéticos gerados em pastas temporárias.
 
-Para conferir os schemas, os links da documentação e a instalação, execute:
+Para validar os esquemas, os links e a instalação, use um ambiente virtual ativo com a pasta de executáveis no PATH. A instalação pode precisar de rede. No PowerShell, a partir da raiz do guia, use um diretório de ambiente novo.
 
-```sh
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
 python -m pip install ".[validacao]"
 python -B tools/validar_repositorio.py
 python -B tools/validar_repositorio.py --instalacao
@@ -38,11 +52,11 @@ O teste de instalação procura `traducao` no PATH. A demonstração integrada u
 
 Use `python -m pip install .` para instalar o comando `traducao` em um ambiente Python 3.10 ou mais recente. Sem instalação, execute `python -B -m src.translation_project` na raiz deste repositório. Depois de instalar, execute `traducao` de qualquer diretório e indique a obra com `--projeto`.
 
-```sh
-traducao init --projeto "/caminho/obra" --estruturado --dry-run
-traducao verificar --projeto "/caminho/obra" --estrito
-traducao status --projeto "/caminho/obra" --json
-traducao sincronizar --projeto "/caminho/obra" --conferir
+```powershell
+traducao init --help
+traducao verificar --projeto "../Minha obra" --estrito
+traducao status --projeto "../Minha obra" --json
+traducao sincronizar --projeto "../Minha obra" --conferir
 ```
 
 Consulte os guias de [criação de projeto](docs/criar-projeto.md), [importação de EPUB](docs/traduzir-epub.md) e [registro, migração e verificação](docs/registro-e-verificador.md).

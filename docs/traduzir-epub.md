@@ -12,8 +12,8 @@ Use este fluxo quando a edição de trabalho estiver em EPUB e a entrega for em 
 
 Da raiz das ferramentas, faça primeiro uma leitura da edição:
 
-```sh
-python -B -m src.translation_project importar "/caminho/edicao.epub" --projeto "/caminho/obra" --dry-run
+```powershell
+python -B -m src.translation_project importar "../edicao.epub" --projeto "../obra" --dry-run
 ```
 
 A proposta JSON inclui SHA-256, metadados, manifesto, spine, navegação, ocorrências de imagens e agrupamentos sugeridos. O spine preserva capas, extras, páginas sem entrada no sumário, itens não lineares e repetições. Revise as sugestões e prepare um arquivo de confirmação no formato abaixo. Os IDs `p0001`, `p0002` e seguintes correspondem a ocorrências do spine, não a nomes de arquivo.
@@ -31,9 +31,9 @@ A proposta JSON inclui SHA-256, metadados, manifesto, spine, navegação, ocorr�
 
 Inclua todas as ocorrências do spine em ordem. A lista `navegacao` pode excluir as páginas nav declaradas no manifesto. A confirmação pertence à edição identificada pelo hash. Use `--anterior` com a proposta ou o inventário anterior para comparar a edição.
 
-```sh
-python -B -m src.translation_project inventario gerar "/caminho/edicao.epub" --projeto "/caminho/obra" --confirmacao "/caminho/confirmacao.json" --saida "Volume 01/inventario.json" --dry-run
-python -B -m src.translation_project inventario gerar "/caminho/edicao.epub" --projeto "/caminho/obra" --confirmacao "/caminho/confirmacao.json" --saida "Volume 01/inventario.json" --aplicar --extrair-imagens --esqueleto
+```powershell
+python -B -m src.translation_project inventario gerar "../edicao.epub" --projeto "../obra" --confirmacao "../confirmacao.json" --saida "Volume 01/inventario.json" --dry-run
+python -B -m src.translation_project inventario gerar "../edicao.epub" --projeto "../obra" --confirmacao "../confirmacao.json" --saida "Volume 01/inventario.json" --aplicar --extrair-imagens --esqueleto
 ```
 
 `--extrair-imagens` e `--esqueleto` são opcionais. O esqueleto contém sumário e arquivos vazios de tradução, com indicação de pendência. `--deduplicar` usa o SHA-256 da arte para compartilhar cópias físicas e manter cada ocorrência no inventário. A inspeção começa pendente e o alinhamento v2 precisa ser preenchido. Arquivos existentes idênticos são reaproveitados. Um arquivo divergente bloqueia a gravação, para que a revisão anterior possa ser comparada e preservada.

@@ -28,7 +28,22 @@ Em projetos simples, use o [acompanhamento](../modelos/projeto/ACOMPANHAMENTO.md
 
 Ao interromper, registre data, unidade, edição, versão salva (hash quando disponível), cena, última passagem confirmada, limites por fonte, dúvida e próximo trecho identificável. Em v2, acrescente ao histórico um evento `parcial` da etapa executada com `escopo` em intervalos e próximo passo em `evidencias`. Como vale o último evento, inclua todos os intervalos ainda comprovados nessa versão. Sem leitura, deixe pendente. Ao retornar, confira também as fontes e as decisões que mudaram. Se interrompeu a releitura contínua, refaça-a por inteiro antes de concluí-la.
 
-Aproveite evidência apenas para o escopo, a edição e a versão comprovados. Histórico sem versão orienta a investigação. Uma URL estável não garante conteúdo idêntico. Compare a redação vigente antes de editar, inclusive em lote. Recoteje a passagem inteira e suas transições em cada fonte e confira efeitos em falas e retomadas. Mudanças extensas pedem revisão integral. Mesmo uma alteração de apresentação pode mudar o hash. Confira o arquivo e reavalie a releitura. Preserve eventos antigos e nunca transfira uma conclusão integral para outro hash com base apenas no recorte revisto.
+## Revalidar uma versão
+
+Compare a edição, a referência de cada fonte, o caminho e os bytes salvos com a versão conferida. Confira o conteúdo remoto quando necessário. Uma URL estável não prova que a publicação continua igual. O hash observado numa consulta identifica a versão presente. Só vincule a ele o trabalho realmente feito nessa versão.
+
+| Mudança | O que conferir e registrar |
+| --- | --- |
+| Renomeação com bytes idênticos | Preserve o ID, atualize o caminho e reconfira título, links e arquivo. Registre novo `formato` com `arquivo_conferido`. Confira também o volume quando houver. |
+| Apresentação, inclusive troca entre LF e CRLF | Compare o conteúdo e reabra o arquivo. Se os bytes mudaram, verifique todas as etapas que perderam vigência. Registre a releitura contínua como pendente até fazê-la na apresentação final. |
+| Alteração pontual de sentido | Recoteje a passagem inteira e as transições em cada fonte. Examine sujeitos, falantes, termos e retomadas em outras cenas. Delimite o recorte comprovado. O diff ajuda a localizá-lo e não comprova leitura integral. |
+| Retradução extensa | Identifique a versão anterior e o motivo. Refaça as dez passagens por unidade, inclusive cobertura, imagens, notas e leitura contínua da versão salva. |
+
+**Exemplo parcial.** Após corrigir um referente em V01-C01, o revisor conferiu só os parágrafos 8 a 12 da cena 2 com o original. Acrescente um evento de `fidelidade_original` em estado `parcial`, com `escopo` igual a `["cena 2, §§ 8–12"]`. Informe a ação que identifica o sujeito, a transição final e a retomada no início da cena 1. Deixe a intermediária e a releitura em aberto se ainda não foram refeitas.
+
+**Exemplo integral.** Na mesma versão, depois de recotejar todas as cenas com ambas as fontes, registre dois eventos de fidelidade com estado `concluida` e escopo `integral`. Documente os limites, a solução e as diferenças entre fontes. Registre separadamente falantes, releitura contínua e formato após essas conferências. Atualize cobertura e inspeções, inclusive dispensas motivadas.
+
+Nos dois exemplos preserve eventos anteriores. Para cada novo evento use ID único, data real, fonte com edição, evidências e SHA-256 dos bytes lidos conforme o [contrato v2](registro-e-verificador.md#revisões-e-vigência-no-schema-central-v2). Consulte o status da obra, confira o último evento por etapa, os bloqueios e as inspeções, regenere as vistas locais e repita a consulta. Só encerre com os [critérios comuns](../AGENTS.md#registrar-e-entregar) e os da obra atendidos.
 
 ## Cinco simulações
 

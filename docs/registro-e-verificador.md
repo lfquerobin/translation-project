@@ -2,6 +2,8 @@
 
 Use esta estrutura como referência ao automatizar um projeto. O [modelo inicial](../modelos/projeto/) usa Markdown. O [verificador de Re:Zero](https://github.com/lfquerobin/rezero-webnovel/tree/main/tools) é um exemplo que aplica as convenções daquela obra.
 
+Execute os exemplos de PowerShell na raiz de `translation-project` com os [pré-requisitos do guia](../README.md#ferramentas-locais). Substitua os caminhos de exemplo. Use uma cópia para testar escritas. Em obras com adaptador, siga o procedimento local, como o [guia de Re:Zero](https://github.com/lfquerobin/rezero-webnovel/blob/main/docs/ferramentas.md#integração-central).
+
 ## Registro da obra
 
 O exemplo histórico abaixo usa o schema central v1. Novos projetos que adotarem automação podem usar o [schema central v2](../schemas/projeto-v2.schema.json). Re:Zero mantém esquema e verificador próprios. O [adaptador da obra](https://github.com/lfquerobin/rezero-webnovel/blob/main/README.md#integração-central) projeta as evidências em memória. Consulte o [roteiro editorial](fluxo.md) para relacionar passagens e estados.
@@ -47,16 +49,16 @@ Use `cobertura` para registrar se a unidade tem tradução integral ou parcial e
 
 - A unidade mantém um ID ao ser renomeada. Registre `ordem`, `tipo`, `fontes`, `edicao_trabalho` como o papel `original` ou `intermediaria`, e o histórico em ordem de inclusão. Campos desconhecidos permanecem `null` ou ausentes. Use a referência da edição de trabalho também nas evidências de naturalidade, falantes e formato para detectar mudanças nessa edição.
 - Um evento de revisão tem `id`, `etapa` e `estado`. Revisões concluídas exigem `data`, `escopo: "integral"`, `hash_texto` e `evidencias`. Revisões parciais também exigem data, hash e evidências. Em `escopo`, use uma lista não vazia de intervalos descritos em texto. Registre o responsável quando conhecido. A revisão de formato usa `arquivo_conferido`. Use `motivo` ao registrar uma etapa inaplicável.
-- O objeto `fonte` da revisão informa `papel`, `referencia`, `edicao` e o SHA-256 dos bytes da fonte local ou captura, quando existente. Sem captura, o estado deriva do registro editorial e da referência declarada. Uma URL não comprova a permanência do conteúdo remoto. A ferramenta nunca consulta a rede.
+- O objeto `fonte` da revisão informa `papel`, `referencia`, `edicao` e o SHA-256 dos bytes da fonte local ou captura, quando existente. Sem captura, o estado deriva do registro editorial e da referência declarada. Uma URL não comprova a permanência do conteúdo remoto. O cálculo de status é local.
 - `cobertura` integral e inspeções `imagens` ou `notas` concluídas usam `hash_texto`. Registre `motivo` e `hash_texto` ao dispensar falantes, imagens ou notas. Uma unidade revisada exige cotejo integral com a edição de trabalho, releitura, formato, falantes quando aplicável e ausência de dúvida bloqueante. O cotejo original continua visível mesmo quando a edição de trabalho é outra.
 - Se a obra usar volumes, registre cada ID em `volumes` e associe as unidades. Liste os arquivos de conjunto, como sumário e inventário, em `arquivos_conjunto`. Após conferir o conjunto, registre a data, as evidências e o `hash_conjunto` exibido pelo status no objeto `conjunto`, sob a chave `hash`.
 
 O SHA-256 é calculado sobre os bytes completos da versão salva, incluindo finais de linha e formatação. Mudanças de texto invalidam conservadoramente as revisões associadas. Renomear preserva os hashes de texto e exige reconferir o formato. O estado deriva da evidência mais recente de cada etapa. A restauração dos mesmos bytes pode restabelecer a vigência enquanto não houver uma invalidação explícita registrada.
 
-```sh
-python -B -m src.translation_project status --projeto "/caminho/obra" --json
-python -B -m src.translation_project invalidar --projeto "/caminho/obra" --dry-run
-python -B -m src.translation_project invalidar --projeto "/caminho/obra" --aplicar --saida projeto-reavaliado.json
+```powershell
+python -B -m src.translation_project status --projeto "../obra" --json
+python -B -m src.translation_project invalidar --projeto "../obra" --dry-run
+python -B -m src.translation_project invalidar --projeto "../obra" --aplicar --saida projeto-reavaliado.json
 ```
 
 A cópia produzida por `invalidar` acrescenta eventos de invalidação e mantém as evidências anteriores. A obra decide quando adotar a cópia como registro. A saída exige um nome novo dentro do projeto. A mesma regra vale para `migrar`.
@@ -97,15 +99,17 @@ Preserve datas, escopos e justificativas antigos. Nunca preencha um hash histór
 
 ## Vistas e migração
 
+A migração automática atende ao cadastro central v1. A transcrição de Markdown exige conferência editorial. Para revalidar o texto, siga o [fluxo por mudança](fluxo.md#revalidar-uma-versão).
+
 1. Migre as unidades já existentes e as dúvidas abertas do Markdown para o registro, preservando caminhos, fontes, datas e decisões.
 2. Gere `ACOMPANHAMENTO.md` e `PENDÊNCIAS.md` a partir do registro. Identifique nos dois arquivos a origem dos dados e o comando de geração. Gerar sempre os mesmos arquivos facilita a comparação no Git.
 3. Compare as vistas com as informações anteriores antes de adotar a automação como fluxo padrão. Daí em diante, edite o registro quando houver mudanças e regenere as vistas.
 
 Para migrar o registro central v1, examine o mapeamento em modo de leitura. A opção explícita `--aplicar` grava uma cópia nova. A migração preserva campos locais e o objeto anterior em `revisoes_legadas`. Ela conserva o cotejo de escopo único sem atribuí-lo ao original ou à intermediária. Revise os tipos, as edições e as evidências antes de adotar a cópia.
 
-```sh
-python -B -m src.translation_project migrar --projeto "/caminho/obra" --dry-run
-python -B -m src.translation_project migrar --projeto "/caminho/obra" --aplicar --saida projeto-v2.json
+```powershell
+python -B -m src.translation_project migrar --projeto "../obra" --dry-run
+python -B -m src.translation_project migrar --projeto "../obra" --aplicar --saida projeto-v2.json
 ```
 
 ## Verificador
@@ -124,12 +128,12 @@ Mantenha a conferência comum em modo de leitura. Separe a opção de regenerar 
 
 ### Verificação geral e vistas locais
 
-```sh
-traducao verificar --projeto "/caminho/obra" --unidade V01-C01 --estrito --json
-traducao sincronizar --projeto "/caminho/obra" --dry-run
-traducao sincronizar --projeto "/caminho/obra" --conferir
-traducao sincronizar --projeto "/caminho/obra" --aplicar
-traducao validar-entrega --projeto "/caminho/obra" --volume V01
+```powershell
+traducao verificar --projeto "../obra" --unidade V01-C01 --estrito --json
+traducao sincronizar --projeto "../obra" --dry-run
+traducao sincronizar --projeto "../obra" --conferir
+traducao sincronizar --projeto "../obra" --aplicar
+traducao validar-entrega --projeto "../obra" --volume V01
 ```
 
 `verificar` confere a estrutura da obra e os vínculos do registro central. Configure `convencoes.cabecalhos` com os nomes de campos exigidos. Um campo pode ser um texto ou um objeto com `nome` e `tipo` (`texto`, `data` ou `link`). Declare `pastas_texto` para localizar arquivos Markdown órfãos. A comparação de ocorrências de fala é opcional e usa `convencoes.falas` com os delimitadores `abertura` e `fechamento`, `rotulos` conhecidos e `rotulo_anonimo` quando usado. O registro associa uma ocorrência por repetição e guarda a identificação incerta separada do anonimato intencional.
@@ -158,10 +162,10 @@ Em cada raiz confira `git status -sb`, `git remote -v`, `git diff`, `git diff --
 
 Para adotar registros estruturados, configure os caminhos relativos em `convencoes.glossario` e `convencoes.vozes`. Os contratos são [glossário v1](../schemas/glossario-v1.schema.json) e [vozes v1](../schemas/vozes-v1.schema.json). Migre decisões, referências e notas antes de gerar as vistas Markdown correspondentes. Em um projeto que use apenas Markdown, mantenha os arquivos editoriais editáveis normalmente.
 
-```sh
-traducao glossario verificar --projeto "/caminho/obra" --estrito
-traducao glossario afetadas --projeto "/caminho/obra" --termo TERMO-001
-traducao vozes verificar --projeto "/caminho/obra"
+```powershell
+traducao glossario verificar --projeto "../obra" --estrito
+traducao glossario afetadas --projeto "../obra" --termo TERMO-001
+traducao vozes verificar --projeto "../obra"
 ```
 
 Cadastre formas inteiras em `variantes_alerta`. Uma forma pode ser texto ou um objeto com `forma` e `flexoes` explicitamente registradas. A busca normaliza Unicode em NFC sem retirar acentos. Use `sensivel_caixa` para exigir a caixa registrada. `contexto_busca` e `excluir_contexto` limitam a busca na mesma linha. `edicao` e `escopo.inicio`/`fim` delimitam a aplicação narrativa. Citações entre aspas e código são ignorados por padrão. Os alertas localizam candidatas para revisão humana. A busca de afetadas também considera a forma adotada, variantes aceitas e formas anteriores do histórico.
@@ -172,10 +176,10 @@ Vozes usam IDs próprios, inclusive para personagens com o mesmo nome. Uma hipó
 
 Defina `convencoes.memoria.segmentos` como caminho relativo para um registro conforme o [schema de segmentos v1](../schemas/segmentos-v1.schema.json). Cada trecho vincula unidade, tradução salva, referência e, se conferido, o SHA-256 do arquivo da unidade. Registre os campos de contexto conforme o que o leitor já sabe. Use `visivel_apos` para adiar resultados que dependem de uma revelação posterior.
 
-```sh
-traducao memoria atualizar --projeto "/caminho/obra" --dry-run
-traducao memoria atualizar --projeto "/caminho/obra" --aplicar
-traducao memoria buscar "uma expressão" --projeto "/caminho/obra" --obra "Nome da obra" --versao "E1" --ate V01-C01
+```powershell
+traducao memoria atualizar --projeto "../obra" --dry-run
+traducao memoria atualizar --projeto "../obra" --aplicar
+traducao memoria buscar "uma expressão" --projeto "../obra" --obra "Nome da obra" --versao "E1" --ate V01-C01
 ```
 
 Por padrão, a busca retorna trechos vigentes e revisados até a unidade indicada, inclusive. `--incluir-trabalho` inclui trechos em trabalho. `--incluir-futuro` amplia o limite dentro da mesma versão e deve ser usado apenas quando a tarefa exigir esse contexto. O resultado indica a situação do cotejo original separadamente. A busca lexical usa FTS5 quando disponível, com alternativa local por substrings. `--sem-fts` força a alternativa e `atualizar --aplicar --reconstruir` reconstrói o índice.
@@ -211,8 +215,8 @@ Preencha o [inventário do volume](../modelos/epub/inventario-epub.json) ao lado
 
 Execute com Python 3.10 ou mais recente, da raiz do projeto principal.
 
-```sh
-python tools/verificar_epub.py "caminho/volume.epub" "caminho/Volume 02/inventario-epub.json"
+```powershell
+python -B tools/verificar_epub.py "caminho/volume.epub" "caminho/Volume 02/inventario-epub.json"
 ```
 
 O verificador compara a sequência de todas as ocorrências do `spine`, inclusive itens não lineares, com o inventário. Exclui apenas as páginas explicitamente cadastradas como navegação. Consulta o sumário nav ou NCX quando disponível. Um destino pode aparecer várias vezes, e o verificador sinaliza quando uma página do sumário corresponde a mais de uma unidade.

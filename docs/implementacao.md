@@ -1,4 +1,6 @@
-# Implementação do plano de evolução
+# Histórico técnico de translation-project
+
+Os diagnósticos, comandos e resultados abaixo pertencem às respectivas versões. Para executar as verificações atuais, veja os [testes locais](../README.md#testes-locais) e o [guia de ferramentas](registro-e-verificador.md).
 
 ## Progresso em 24/11/2026
 
@@ -106,20 +108,7 @@ Para a etapa 02, consulte também `tests/test_registro.py` e `schemas/projeto-v2
 
 A base é `db32b1c`. As fases 0 a 5 correspondem, na ordem, a `42cdec6`, `2a3ea4d`, `d061fbf`, `7d6f3dd`, `dbb1315` e `9e5780a`. A memória local foi iniciada em `174a82d` e concluída em `149d17c`. O painel e a matriz de leitura estão em `4111341`. O commit seguinte contém o fluxo integrado, a validação da instalação e a versão final do workflow.
 
-Para repetir a validação local:
 
-```sh
-python -B -m unittest discover -s tests -v
-python -m pip install ".[validacao]"
-python -B tools/validar_repositorio.py
-python -B tools/validar_repositorio.py --instalacao
-git diff --check
-```
+## Atualização de 12/12/2026
 
-Comandos para testar a memória depois de preparar uma obra sintética com o registro de segmentos:
-
-```sh
-python -B -m src.translation_project memoria atualizar --projeto "/caminho/obra" --dry-run
-python -B -m src.translation_project memoria atualizar --projeto "/caminho/obra" --aplicar
-python -B -m src.translation_project memoria buscar "trecho sintético" --projeto "/caminho/obra" --obra "Obra sintética" --versao E1 --ate C01
-```
+A memória por momento narrativo entrou em `7315cb8`, as dez passagens em `c534b26` e o painel por arco em `19e94f1`. Na abertura da auditoria documental, os 53 testes passaram e a validação conferiu cinco esquemas e 60 links locais em 15 documentos.
