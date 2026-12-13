@@ -23,6 +23,7 @@ Para obras em EPUB com entrega em Markdown, siga o [guia de preparação do volu
 ## Traduzir prosa e diálogos
 
 - Reformule a sintaxe quando o português pedir, conferindo novamente o sentido. Preserve repetições intencionais, pausas, hesitações, interrupções, intensidade e grau de formalidade. Use as referências de voz como exemplos de contexto. Evite acrescentar gíria, regionalismo, palavrão ou solenidade sem apoio na fonte.
+- Antes de suavizar uma construção incomum, confira o efeito da metáfora, da personificação ou do som na cena. Se o recurso não funcionar em português, procure outra forma de produzir esse efeito sem acrescentar informações ou piadas. Entre soluções igualmente fiéis e naturais, prefira a que preserve melhor o ritmo, as imagens e as leituras possíveis.
 - Preserve o ponto de vista da cena. Explicite um referente apenas quando houver evidência e a explicitação mantiver as possibilidades que a obra deixa em aberto. Preserve motivos, identidades e revelações para o momento em que aparecem no texto.
 - Confira quem fala pela narração, pelas ações, pelos referentes e pelo diálogo completo. Alternância, pronomes e cacoetes são pistas auxiliares. Diferencie fala pronunciada, pensamento, citação e narração. Ao rotular falas, conserve as citações internas e respeite as falas incorporadas à narração.
 - No registro da obra, diferencie o anonimato intencional de uma atribuição ainda incerta. Para uma dúvida editorial, anote o trecho exato, o original quando disponível, os candidatos, o motivo, a fonte e o que falta confirmar. Use no texto a marcação definida pela obra e mantenha as hipóteses no registro.
@@ -50,14 +51,14 @@ Desde a primeira redação editorial, trabalhe cada unidade para entrega em vers
 As dez passagens organizam a leitura. Registre os resultados nas etapas existentes, sem criar dez aprovações.
 
 1. **Preparação.** Delimite unidade, edição, fontes, cena anterior, decisões e pendências conforme [Preparar a tradução](#preparar-a-tradução).
-2. **Leitura integral.** Confirme a correspondência pelos limites e leia o original e a intermediária disponível por inteiro. Em revisão, leia também o português vigente.
-3. **Redação.** Traduza em português literário natural, mantendo intenção e voz. Em revisão, preserve soluções defensáveis.
-4. **Fidelidade.** Volte a cada fonte do início ao fim. Confira sujeitos, ações, referentes, negações, quantificadores, intensidade, certeza, ambiguidades, tempo e causalidade.
+2. **Leitura integral.** Confirme a correspondência pelos limites e leia o original e a intermediária disponível por inteiro. Identifique efeitos que dependem da cena completa. Em revisão, leia também o português vigente.
+3. **Redação.** Traduza em português literário natural, mantendo intenção, voz e efeito literário. Em revisão, preserve soluções defensáveis.
+4. **Fidelidade.** Volte a cada fonte do início ao fim. Confira sujeitos, ações, referentes, negações, quantificadores, intensidade, certeza, ambiguidades, tempo, causalidade, imagens e perspectiva.
 5. **Cobertura.** Alinhe cenas, limites, separadores, notas e imagens nas versões pertinentes. Confira todas as frases mesmo em parágrafos reunidos ou divididos. Procure omissões, duplicações e cortes.
 6. **Falantes.** Confira atribuições, interrupções, pensamentos, citações e anonimato conforme [Traduzir prosa e diálogos](#traduzir-prosa-e-diálogos).
-7. **Vozes.** Compare registro e tratamento com o interlocutor, a situação e a evolução das relações.
-8. **Naturalidade.** Leia o português continuamente sem a fonte à vista. Ouça o ritmo das transições, das falas curtas, dos gritos e das trocas de falante.
-9. **Continuidade.** Confira termos, repetições intencionais e retomadas entre cenas ou ciclos, respeitando o conhecimento disponível naquele instante.
+7. **Vozes.** Compare registro, tratamento, emoção e ironia com o interlocutor, a situação e a evolução das relações.
+8. **Naturalidade.** Leia o português continuamente sem a fonte à vista. Ouça o ritmo das transições, das interrupções, das falas curtas, dos gritos e das trocas de falante.
+9. **Continuidade.** Confira termos, repetições intencionais e retomadas entre cenas ou ciclos, respeitando o conhecimento disponível naquele instante. Releia a preparação e o desfecho de piadas e jogos de palavras em conjunto.
 10. **Finalização.** Recoteje cada passagem alterada. Reabra o arquivo salvo e confira cabeçalho, nomes, diálogos, notas e posição das imagens. Registre evidências, execute os verificadores disponíveis e revise a entrega. Justifique diferenças legítimas, como a separação de fala e narração.
 
 ## Registrar e entregar

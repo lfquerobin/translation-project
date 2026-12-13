@@ -5,18 +5,18 @@ import unicodedata
 
 PASSAGENS = (
     ("Preparação", "Confira edição, fontes, transição, glossário, vozes e pendências pertinentes.", ()),
-    ("Leitura integral", "Leia o original e a intermediária disponível por inteiro. Em revisão, leia também o português salvo.",
+    ("Leitura integral", "Leia o original e a intermediária disponível por inteiro. Observe efeitos que dependem da cena completa. Em revisão, leia também o português salvo.",
      ("fidelidade_original", "fidelidade_intermediaria")),
-    ("Redação", "Preserve sentido, ambiguidades, ritmo e voz. Em revisão, justifique as mudanças.", ()),
-    ("Fidelidade", "Recoteje cada fonte separadamente. Confira agentes, negações, intensidade e causalidade.",
+    ("Redação", "Preserve sentido, ambiguidades, ritmo, voz e efeito literário. Em revisão, justifique as mudanças.", ()),
+    ("Fidelidade", "Recoteje cada fonte separadamente. Confira agentes, negações, intensidade, causalidade, imagens e perspectiva.",
      ("fidelidade_original", "fidelidade_intermediaria")),
     ("Cobertura", "Confira ordem, limites das cenas, separadores, notas e imagens.",
      ("cobertura", "notas", "imagens")),
     ("Falantes", "Confira interrupções, pensamentos e rótulos. Separe anonimato de dúvida editorial.",
      ("falantes",)),
-    ("Vozes", "Confira tratamentos, interlocutores e personalidade na cena.", ("naturalidade",)),
-    ("Naturalidade", "Releia o português continuamente sem as fontes à vista.", ("naturalidade",)),
-    ("Continuidade", "Confira termos e retomadas pelo conhecimento de cada personagem. "
+    ("Vozes", "Confira tratamentos, interlocutores e personalidade na cena. Observe emoção, ironia e humor.", ("naturalidade",)),
+    ("Naturalidade", "Releia o português continuamente sem as fontes à vista. Ouça pausas e interrupções antes de suavizar uma expressão incomum.", ("naturalidade",)),
+    ("Continuidade", "Confira termos e retomadas pelo conhecimento de cada personagem. Releia a preparação e o desfecho das piadas e dos jogos de palavras. "
      "Em teste cego, só abra o glossário completo e as pendências do alvo após a fase cega.", ()),
     ("Finalização", "Recoteje alterações, reabra o arquivo e confira título, créditos, nome e marcações. "
      "Registre evidências, regenere as vistas, valide e confira a aprovação antes da entrega.", ("formato",)),
