@@ -6,7 +6,7 @@ from hashlib import sha256
 from pathlib import Path
 import re
 
-from .arquivos import json_texto, ler_json, sha256_arquivo
+from .arquivos import hashes_arquivo, json_texto, ler_json
 from .epub import caminho_registro, chave_portavel
 
 
@@ -190,20 +190,20 @@ def fonte_atual(raiz, papel, fonte):
         "papel": papel,
         "referencia": fonte.get("referencia") or fonte.get("arquivo"),
         "edicao": fonte.get("edicao"),
-        "hash": sha256_arquivo(arquivo) if arquivo and arquivo.is_file() else None,
+        "hashes": hashes_arquivo(arquivo),
         "local_ausente": bool(arquivo and not arquivo.is_file()),
     }
 
 
-def _motivo_desatualizacao(registro, hash_texto):
+def _motivo_desatualizacao(registro, hashes):
     if not registro.get("hash_texto"):
         return "Sem hash do texto conferido. Reavalie a versão salva."
-    if registro["hash_texto"] != hash_texto:
+    if registro["hash_texto"] not in hashes:
         return "O arquivo salvo mudou ou está ausente."
     return None
 
 
-def estado_revisao(evento, hash_texto, arquivo, fontes, papel_trabalho):
+def estado_revisao(evento, hashes, arquivo, fontes, papel_trabalho):
     if evento is None:
         return "pendente", None
     estado = evento["estado"]
@@ -211,11 +211,11 @@ def estado_revisao(evento, hash_texto, arquivo, fontes, papel_trabalho):
         if evento["etapa"] == "fidelidade_intermediaria":
             if fontes["intermediaria"] is not None:
                 return "desatualizada", "Há uma fonte intermediária cadastrada."
-        elif motivo := _motivo_desatualizacao(evento, hash_texto):
+        elif motivo := _motivo_desatualizacao(evento, hashes):
             return "desatualizada", motivo
     if estado not in {"concluida", "parcial"}:
         return estado, evento.get("motivo")
-    if motivo := _motivo_desatualizacao(evento, hash_texto):
+    if motivo := _motivo_desatualizacao(evento, hashes):
         return "desatualizada", motivo
     if evento["etapa"] == "formato" and evento["arquivo_conferido"] != arquivo:
         return "desatualizada", "O caminho do arquivo mudou."
@@ -224,7 +224,8 @@ def estado_revisao(evento, hash_texto, arquivo, fontes, papel_trabalho):
         papel = fonte["papel"]
         atual = fontes.get(papel)
         if (atual is None or atual["local_ausente"]
-                or any(fonte.get(campo) != atual[campo] for campo in ("referencia", "edicao", "hash"))
+                or any(fonte.get(campo) != atual[campo] for campo in ("referencia", "edicao"))
+                or fonte.get("hash") not in atual["hashes"]
                 or (not evento["etapa"].startswith("fidelidade_") and papel != papel_trabalho)):
             return "desatualizada", "A fonte registrada mudou ou está indisponível."
     elif papel_trabalho and evento["etapa"] in {"falantes", "formato", "naturalidade"}:
@@ -232,28 +233,28 @@ def estado_revisao(evento, hash_texto, arquivo, fontes, papel_trabalho):
     return estado, None
 
 
-def estado_unidade(raiz, unidade, bloqueios):
+def estado_unidade(raiz, unidade, bloqueios, *, hashes=None):
     id_unidade, arquivo = unidade["id"], unidade["arquivo"]
     caminho = caminho_registro(raiz, arquivo)
-    hash_texto = sha256_arquivo(caminho) if caminho.is_file() else None
+    hashes = hashes or hashes_arquivo(caminho, texto=True)
     fontes = {papel: fonte_atual(raiz, papel, unidade["fontes"].get(papel)) for papel in PAPEIS}
     trabalho = unidade.get("edicao_trabalho")
     eventos = {evento["etapa"]: evento for evento in unidade["historico"]}
     revisoes = {}
     for etapa in ETAPAS:
         evento = eventos.get(etapa)
-        estado, motivo = estado_revisao(evento, hash_texto, arquivo, fontes, trabalho)
+        estado, motivo = estado_revisao(evento, hashes, arquivo, fontes, trabalho)
         revisoes[etapa] = {"estado": estado, "evento": evento["id"] if evento else None, "motivo": motivo}
     cobertura = unidade["cobertura"]["estado"]
     motivos = {}
-    if cobertura == "integral" and (motivo := _motivo_desatualizacao(unidade["cobertura"], hash_texto)):
+    if cobertura == "integral" and (motivo := _motivo_desatualizacao(unidade["cobertura"], hashes)):
         motivos["cobertura"] = motivo
         cobertura = "desatualizada"
     inspecoes = {}
     for tipo in ("imagens", "notas"):
         inspecao = unidade.get(tipo, {"estado": "pendente"})
         estado = inspecao["estado"]
-        if estado in {"concluida", "inaplicavel"} and (motivo := _motivo_desatualizacao(inspecao, hash_texto)):
+        if estado in {"concluida", "inaplicavel"} and (motivo := _motivo_desatualizacao(inspecao, hashes)):
             motivos[tipo] = motivo
             estado = "desatualizada"
         inspecoes[tipo] = estado
@@ -266,7 +267,7 @@ def estado_unidade(raiz, unidade, bloqueios):
     )
     return {
         "id": id_unidade, "arquivo": arquivo, "ordem": unidade["ordem"], "volume": unidade.get("volume"),
-        "hash_texto": hash_texto, "cobertura": cobertura, "edicao_trabalho": trabalho,
+        "hash_texto": hashes[0], "cobertura": cobertura, "edicao_trabalho": trabalho,
         "revisoes": revisoes, "inspecoes": inspecoes, "bloqueios": bloqueios,
         **({"motivos_desatualizacao": motivos} if motivos else {}),
         "estado": "revisada_edicao_trabalho" if revisada else "em_trabalho",
@@ -282,7 +283,8 @@ def calcular_status(dados, raiz, unidade=None):
         if ocorrencia.get("bloqueante") and ocorrencia["estado"] in {"aberta", "em_investigacao"}:
             bloqueios.setdefault(ocorrencia["unidade"], []).append(ocorrencia["id"])
     selecionadas = [unidades[unidade]] if unidade else sorted(unidades.values(), key=lambda u: u["ordem"])
-    estados = [estado_unidade(raiz, u, bloqueios.get(u["id"], [])) for u in selecionadas]
+    hashes = {u["id"]: hashes_arquivo(caminho_registro(raiz, u["arquivo"]), texto=True) for u in selecionadas}
+    estados = [estado_unidade(raiz, u, bloqueios.get(u["id"], []), hashes=hashes[u["id"]]) for u in selecionadas]
     estados_volumes = []
     if unidade is None:
         por_volume = {}
@@ -294,11 +296,21 @@ def calcular_status(dados, raiz, unidade=None):
             arquivos = {}
             for nome in volume.get("arquivos_conjunto", []):
                 caminho = caminho_registro(raiz, nome)
-                arquivos[nome] = sha256_arquivo(caminho) if caminho.is_file() else None
-            conteudo = {"unidades": membros, "arquivos_conjunto": arquivos}
-            hash_conjunto = sha256(json_texto(conteudo).encode("utf-8")).hexdigest()
+                arquivos[nome] = hashes_arquivo(caminho)
+
+            def assinatura(indice):
+                conteudo = {
+                    "unidades": [dict(u, hash_texto=hashes[u["id"]][indice]) for u in membros],
+                    "arquivos_conjunto": {nome: h[indice] for nome, h in arquivos.items()},
+                }
+                return sha256(json_texto(conteudo).encode("utf-8")).hexdigest()
+
+            hash_conjunto = assinatura(0)
             estado_conjunto = conjunto.get("estado", "pendente")
-            if estado_conjunto == "concluida" and (conjunto["hash"] != hash_conjunto or None in arquivos.values()):
+            if estado_conjunto == "concluida" and (
+                any(h[0] is None for h in arquivos.values())
+                or conjunto["hash"] != hash_conjunto and all(conjunto["hash"] != assinatura(i) for i in (1, 2))
+            ):
                 estado_conjunto = "desatualizada"
             revisadas = sum(item["estado"] == "revisada_edicao_trabalho" for item in membros)
             estados_volumes.append({

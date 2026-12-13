@@ -15,6 +15,20 @@ def sha256_arquivo(caminho):
     return digest.hexdigest()
 
 
+def hashes_texto(dados):
+    """SHA-256 em LF, em CRLF legado e nos bytes lidos (inclusive quebras mistas)."""
+    lf = dados.replace(b"\r\n", b"\n")
+    return tuple(sha256(bloco).hexdigest() for bloco in (lf, lf.replace(b"\n", b"\r\n"), dados))
+
+
+def hashes_arquivo(caminho, *, texto=False):
+    if not caminho or not caminho.is_file():
+        return (None,) * 3
+    if texto or caminho.suffix.lower() in {".md", ".txt", ".json", ".html", ".xhtml", ".xml", ".csv"}:
+        return hashes_texto(caminho.read_bytes())
+    return (sha256_arquivo(caminho),) * 3
+
+
 def _objeto_sem_duplicatas(pares):
     objeto = {}
     for chave, valor in pares:

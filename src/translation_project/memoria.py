@@ -6,7 +6,7 @@ import re
 import sqlite3
 import unicodedata
 
-from .arquivos import json_texto, ler_json
+from .arquivos import hashes_texto, json_texto, ler_json
 from .editorial import _aplicavel, _padrao, _variantes, abrir_editorial, validar_glossario, validar_vozes
 from .epub import caminho_registro
 from .registro import calcular_status, indice_unico, lista, objeto, texto, validar_hash
@@ -166,13 +166,18 @@ def _segmentos(dados, raiz):
                     raise ValueError(f"IDs de alinhamento inválidos no segmento {item['id']}.")
         if id_unidade not in textos_salvos:
             arquivo = caminho_registro(raiz, unidade["arquivo"])
-            textos_salvos[id_unidade] = arquivo.read_text(encoding="utf-8-sig") if arquivo.is_file() else ""
-        salvo = textos_salvos[id_unidade]
+            if arquivo.is_file():
+                bruto = arquivo.read_bytes()
+                salvo = bruto.replace(b"\r\n", b"\n").decode("utf-8-sig")
+                textos_salvos[id_unidade] = salvo, hashes_texto(bruto)
+            else:
+                textos_salvos[id_unidade] = "", ()
+        salvo, hashes = textos_salvos[id_unidade]
         avisos = []
         status = "em_trabalho"
         if not hash_atestado:
             avisos.append("sem_hash_de_revisao")
-        if hash_atestado and hash_atestado != estado["hash_texto"]:
+        if hash_atestado and hash_atestado not in hashes:
             status = "desatualizada"
             avisos.append("hash_divergente")
         if traducao.replace("\r\n", "\n") not in salvo:

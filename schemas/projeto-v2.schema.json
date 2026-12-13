@@ -42,7 +42,39 @@
     "convencoes": {
       "type": "object",
       "properties": {
+        "vistas": {"type": "boolean"},
         "painel": {"type": "boolean"},
+        "permitir_html": {"type": "boolean"},
+        "glossario": {"$ref": "#/$defs/caminhoOpcional"},
+        "vozes": {"$ref": "#/$defs/caminhoOpcional"},
+        "pastas_texto": {"$ref": "#/$defs/textos"},
+        "linhas_cabecalho": {"type": "integer", "minimum": 1},
+        "cabecalhos": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {"$ref": "#/$defs/texto"},
+              {
+                "type": "object",
+                "required": ["nome"],
+                "properties": {
+                  "nome": {"$ref": "#/$defs/texto"},
+                  "tipo": {"enum": ["texto", "data", "link"]}
+                }
+              }
+            ]
+          }
+        },
+        "falas": {
+          "type": "object",
+          "required": ["abertura", "fechamento"],
+          "properties": {
+            "abertura": {"$ref": "#/$defs/texto"},
+            "fechamento": {"$ref": "#/$defs/texto"},
+            "rotulos": {"$ref": "#/$defs/textos"},
+            "rotulo_anonimo": {"type": ["string", "null"], "minLength": 1}
+          }
+        },
         "memoria": {
           "type": "object",
           "required": ["segmentos"],
@@ -65,6 +97,9 @@
     }
   },
   "$defs": {
+    "texto": {"type": "string", "pattern": "\\S"},
+    "textos": {"type": "array", "items": {"$ref": "#/$defs/texto"}},
+    "caminhoOpcional": {"type": ["string", "null"], "pattern": "\\S"},
     "unidade": {
       "type": "object",
       "required": [
@@ -84,6 +119,10 @@
           "type": "string",
           "minLength": 1
         },
+        "titulo": {"$ref": "#/$defs/texto"},
+        "arco": {"type": ["integer", "string", "null"], "minLength": 1},
+        "edicao": {"type": ["string", "null"]},
+        "revisoes_legadas": {"type": "object"},
         "ordem": {
           "type": "integer",
           "minimum": 1
@@ -126,6 +165,12 @@
             "estado"
           ],
           "properties": {
+            "escopo": {
+              "oneOf": [
+                {"type": ["string", "null"]},
+                {"$ref": "#/$defs/textos"}
+              ]
+            },
             "estado": {
               "enum": [
                 "pendente",
@@ -270,6 +315,7 @@
             { "type": "null" }
           ]
         },
+        "evento_anterior": {"$ref": "#/$defs/texto"},
         "arquivo_conferido": {
           "type": "string",
           "minLength": 1
@@ -356,7 +402,22 @@
             "anonimato_intencional"
           ]
         },
-        "bloqueante": { "type": "boolean" }
+        "bloqueante": {"type": "boolean"},
+        "tipo": {"$ref": "#/$defs/texto"},
+        "trecho": {"$ref": "#/$defs/texto"},
+        "voz": {"type": ["string", "null"], "minLength": 1},
+        "original": {"type": ["string", "null"]},
+        "motivo": {"type": ["string", "null"]},
+        "candidatos": {
+          "oneOf": [
+            {"type": ["string", "null"]},
+            {"$ref": "#/$defs/textos"}
+          ]
+        },
+        "fonte": {"type": ["string", "null"]},
+        "proximo_passo": {"type": ["string", "null"]},
+        "resolucao": {"type": ["string", "null"]},
+        "nota": {"type": ["string", "null"]}
       }
     },
     "inspecao": {
@@ -408,6 +469,8 @@
           "type": "string",
           "minLength": 1
         },
+        "epub": {"$ref": "#/$defs/texto"},
+        "inventario": {"$ref": "#/$defs/caminhoOpcional"},
         "arquivos_conjunto": {
           "type": "array",
           "uniqueItems": true,

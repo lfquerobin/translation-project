@@ -3,6 +3,7 @@
 from contextlib import contextmanager
 from dataclasses import dataclass
 from hashlib import sha256
+from io import BytesIO
 from pathlib import PureWindowsPath
 import ntpath
 import posixpath
@@ -141,7 +142,19 @@ class Pacote:
             yield cls(zip_file, limites)
 
     def read(self, nome):
-        return self.zip.read(self.entradas[nome])
+        info = self.entradas[nome]
+        restante = info.file_size
+        dados = BytesIO()
+        with self.zip.open(info) as entrada:
+            while restante > 0:
+                bloco = entrada.read(min(64 * 1024, restante))
+                if not bloco or len(bloco) > restante:
+                    raise ValueError(f"Tamanho divergente na entrada do EPUB: {nome}")
+                dados.write(bloco)
+                restante -= len(bloco)
+            if entrada.read(1):
+                raise ValueError(f"Tamanho divergente na entrada do EPUB: {nome}")
+        return dados.getvalue()
 
     def xml(self, nome):
         return ET.fromstring(self.read(nome), parser=ET.XMLParser(target=SemDTD()))

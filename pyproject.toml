@@ -19,7 +19,7 @@ traducao = "translation_project.__main__:main"
 where = ["src"]
 
 [tool.setuptools.data-files]
-"share/translation-project/modelos/projeto" = ["modelos/projeto/*.md"]
+"share/translation-project/modelos/projeto" = ["modelos/projeto/*.md", "modelos/projeto/.gitattributes"]
 
 # unittest não precisa de dependências nem de configuração própria.
 # python -B -m unittest discover -s tests -v

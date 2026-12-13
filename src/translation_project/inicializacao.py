@@ -14,13 +14,14 @@ def _modelos():
     for local in (modulo.parents[2] / "modelos" / "projeto",
                   modulo.parents[1] / "share" / "translation-project" / "modelos" / "projeto"):
         if local.is_dir():
-            return sorted(local.glob("*.md"))
+            return sorted(p for p in local.iterdir() if p.suffix == ".md" or p.name == ".gitattributes")
     try:
         pacote = distribution("translation-project")
     except PackageNotFoundError:
         raise ValueError("Modelos indisponíveis. Execute na cópia do repositório ou instale a ferramenta.") from None
     return sorted(pacote.locate_file(item) for item in (pacote.files or ())
-                  if item.as_posix().endswith(".md") and "share/translation-project/modelos/projeto/" in item.as_posix())
+                  if item.as_posix().endswith((".md", "/.gitattributes"))
+                  and "share/translation-project/modelos/projeto/" in item.as_posix())
 
 
 def iniciar(raiz, *, estruturado=False, aplicar=False):
