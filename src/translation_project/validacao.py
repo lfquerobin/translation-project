@@ -80,6 +80,8 @@ def _falas(conteudo, convencoes, ocorrencias, reportar):
         if not corpo.startswith(abertura) or not corpo.endswith(fechamento):
             reportar("FALA_DELIMITADOR", "erro", "Fala com delimitadores incompletos.", n)
             continue
+        if not corpo[len(abertura):-len(fechamento)].strip():
+            reportar("FALA_VAZIA", "erro", "Fala sem conteúdo.", n)
         if rotulo == anonimo:
             trecho = corpo[len(abertura):-len(fechamento)]
             encontrados[trecho] += 1
@@ -91,6 +93,33 @@ def _falas(conteudo, convencoes, ocorrencias, reportar):
     )
     if anonimo and encontrados != esperados:
         reportar("FALA_OCORRENCIAS", "erro", "As ocorrências anônimas diferem do registro, incluindo repetições.")
+
+
+RASCUNHO = re.compile(
+    r"(?:TODO|TBD|FIXME|(?i:(?:(?:texto|trecho|capítulo) (?:a|por) traduzir|"
+    r"tradução pendente|inserir (?:texto|tradução) aqui)))[:. …]*"
+)
+
+
+def tem_narrativa(conteudo, convencoes):
+    campos = [c if isinstance(c, str) else c["nome"] for c in convencoes.get("cabecalhos", [])]
+    falas = convencoes.get("falas", {})
+    abertura, fechamento = falas.get("abertura", "["), falas.get("fechamento", "]")
+    for linha in visivel(conteudo).splitlines():
+        linha = linha.strip()
+        if linha.startswith(("#", "![", "[^", "※")):
+            continue
+        linha = re.sub(r"<[^>]*>", "", linha).strip(" *_~")
+        if any(linha.startswith(c + ":") for c in campos):
+            continue
+        _, sep, fala = linha.partition(":")
+        rotulada = sep and fala.strip().startswith(abertura) and fala.strip().endswith(fechamento)
+        if rotulada:
+            linha = fala.strip()[len(abertura):-len(fechamento)]
+        trecho = " ".join(linha.split()).strip(" *_~[]<>")
+        if trecho and not RASCUNHO.fullmatch(trecho) and (rotulada or any(c.isalpha() for c in trecho)):
+            return True
+    return False
 
 
 def verificar_projeto(dados, raiz, *, unidade=None, volume=None, conferir_vistas=False):
@@ -106,6 +135,7 @@ def verificar_projeto(dados, raiz, *, unidade=None, volume=None, conferir_vistas
         validar_vozes(vozes, dados)
     for item in dados.get("ocorrencias", []):
         ocorrencias.setdefault(item["unidade"], []).append(item)
+    tipos = {u["id"]: u.get("tipo") for u in dados["unidades"]}
     for item in status["unidades"]:
         if volume is not None and item["volume"] != volume:
             continue
@@ -119,6 +149,8 @@ def verificar_projeto(dados, raiz, *, unidade=None, volume=None, conferir_vistas
             reportar("ARQUIVO_AUSENTE", "erro", "Arquivo da unidade ausente.")
             continue
         conteudo = caminho.read_text(encoding="utf-8-sig")
+        if tipos[id_unidade] == "narrativa" and not tem_narrativa(conteudo, convencoes):
+            reportar("SEM_NARRATIVA", "erro", "Confira se há narração ou diálogo além dos marcadores.")
         _links(raiz, caminho, conteudo, convencoes.get("permitir_html", False), reportar)
         _cabecalhos(conteudo, convencoes, reportar)
         _falas(conteudo, convencoes, ocorrencias.get(id_unidade, []), reportar)

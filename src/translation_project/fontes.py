@@ -100,3 +100,28 @@ def consultar(baixar, url, classes, anterior, *, minimo=1, caracteres=1):
     atual = medir(blocos)
     estado, mudancas = comparar(anterior, atual)
     return dict(estado=estado, sha256=atual["sha256"], total=len(blocos), passagens=mudancas), html, blocos
+
+
+def divergencia_cotejo(unidade, papel, ultima, validar_medicao):
+    """A base local pode ter sido promovida depois da revisão registrada."""
+    from .roteiro import eventos_atuais
+
+    if ultima.get("estado") not in ("primeira", "identica", "mudanca"):
+        return None
+    uid = unidade["id"]
+    if papel in ("original", "intermediaria"):
+        evento = eventos_atuais(unidade).get(f"fidelidade_{papel}", {})
+        fonte = evento.get("fonte") or {}
+        medida = fonte.get("medicao")
+        if not medida or fonte.get("papel") != papel:
+            return None
+        url = unidade["fontes"][papel]["referencia"]
+        try:
+            anterior = validar_medicao(medida, uid, url)
+            atual = validar_medicao(ultima, uid, url)
+        except ValueError:
+            return None  # Outra URL, unidade, método ou captura sem dados comparáveis.
+        if atual >= anterior and ultima["sha256"] != medida["sha256"]:
+            return (f"{papel} · {url} · cotejo {evento['id']} · captura {medida['data']} "
+                    f"{medida['sha256']} · consulta {ultima['data']} {ultima['sha256']}")
+    return None

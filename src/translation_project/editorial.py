@@ -66,7 +66,10 @@ def validar_glossario(registro):
         if (termo["estado"] == "alternativa_contextual" and not
                 any(termo.get(chave) for chave in ("contexto_busca", "excluir_contexto", "escopo", "edicao"))):
             raise ValueError(f"Informe o contexto ou escopo da alternativa {id_termo}.")
-        for chave in ("sensivel_caixa", "incluir_citacoes"):
+        for chave in ("nota", "visivel_apos"):
+            if chave in termo:
+                texto(termo[chave], f"{id_termo}.{chave}")
+        for chave in ("sensivel_caixa", "incluir_citacoes", "indexar"):
             if type(termo.get(chave, False)) is not bool:
                 raise ValueError(f"{chave} exige booleano em {id_termo}.")
         for chave in ("referencias", "contexto_busca", "excluir_contexto"):

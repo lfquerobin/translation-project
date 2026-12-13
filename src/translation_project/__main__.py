@@ -32,6 +32,20 @@ def _escrita_opcional(comando, ajuda="grava o registro em uma cópia nova"):
     comando.add_argument("--saida", help="caminho relativo para uma cópia no projeto")
 
 
+def _contexto(args):
+    from .contexto import preparar, retomar
+
+    dados, raiz = abrir_projeto(args.projeto)
+    if args.acao == "buscar" and not args.termo.strip():
+        raise ValueError("Informe um termo de busca.")
+    if args.acao in ("preparar", "buscar"):
+        resultado = preparar(raiz, dados, args.unidade, args.termo, args.limite)
+    else:
+        resultado = retomar(raiz, dados, args.unidade)
+    print(json_texto(resultado), end="")
+    return int(args.acao == "conferir" and not resultado["aprovadas"])
+
+
 def _status(args):
     dados, raiz = abrir_projeto(args.projeto)
     status = calcular_status(dados, raiz, args.unidade)
@@ -227,6 +241,17 @@ def executar_memoria(args, dados, raiz):
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="traducao", description=__doc__)
     comandos = parser.add_subparsers(dest="comando", required=True)
+    contexto = comandos.add_parser("contexto", help="preparação independente e conferência editorial")
+    acoes = contexto.add_subparsers(dest="acao", required=True)
+    for nome in ("preparar", "buscar", "retomar", "conferir"):
+        acao = acoes.add_parser(nome)
+        _projeto(acao)
+        acao.add_argument("unidade", nargs="?" if nome == "retomar" else None)
+        if nome == "buscar":
+            acao.add_argument("termo")
+        if nome in ("preparar", "buscar"):
+            acao.add_argument("--limite", type=int, default=5)
+        acao.set_defaults(executar=_contexto, termo="")
     status = comandos.add_parser("status", help="calcula o estado editorial registrado")
     _projeto(status)
     status.add_argument("--unidade", help="ID de uma unidade")

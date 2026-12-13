@@ -23,3 +23,7 @@ Siga o [roteiro por atividade](https://github.com/lfquerobin/translation-project
 ## Versionamento
 
 Ao concluir alterações, faça commit neste repositório e envie os commits ao GitHub pelo remoto `origin`, seguindo o fluxo de branches da obra. Faça o mesmo em cada repositório afetado, sem pedir nova confirmação. Confira o envio. Se falhar, preserve os commits locais e informe a causa.
+
+## Consulta com cadastro central v2
+
+Com a versão 0.2.0 ou posterior instalada, execute `traducao contexto preparar ID --projeto .` e `traducao contexto buscar ID "termo" --projeto .`. Use `nova` apenas após o acervo. Durante uma retradução independente consulte somente referências anteriores. Preserve a redação antes de abrir o alvo salvo. Em revisão, execute `traducao contexto retomar ID --projeto .` e, antes da entrega, `traducao contexto conferir ID --projeto .`. Examine as evidências e os requisitos próprios da obra. Consulte o [roteiro da central](https://github.com/lfquerobin/translation-project/blob/main/docs/contexto.md).

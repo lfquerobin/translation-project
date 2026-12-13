@@ -58,3 +58,7 @@ Siga o [roteiro por atividade](fluxo.md), inclusive em projetos só com Markdown
 - O texto integral foi salvo e seu caminho está no acompanhamento.
 - Cada capítulo ou extra que será entregue como revisado tem cobertura integral, cotejo com a edição de trabalho, releitura do português, falantes, imagens e notas aplicáveis e conferência da versão salva registrados, sem bloqueios. Se o cotejo com o original ficou pendente ou parcial, a entrega identifica a fonte ou o trecho indisponível.
 - Os links locais abrem. Se houver vistas geradas, elas conferem com o registro. A sincronização segue o fluxo autorizado para o repositório da obra.
+
+## Primeira consulta
+
+Para testar o cadastro vazio, siga o [roteiro de contexto](contexto.md) com `preparar nova`. Ao cadastrar as primeiras unidades, confira a ordem e a edição. Teste um termo com limite conhecido antes e depois da revelação. Verifique cada unidade salva com `contexto conferir` antes de entregá-la.

@@ -184,6 +184,10 @@
               }
             }
           },
+          "nota": {
+            "type": "string",
+            "minLength": 1
+          },
           "visivel_apos": {
             "type": "string",
             "minLength": 1

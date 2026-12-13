@@ -26,6 +26,10 @@ O guia reúne práticas adotadas no trabalho com *Re:Zero*. As convenções de u
    Confira o destino e a lista. Troque `--dry-run` por `--aplicar` para criar o cadastro v2 e os documentos. Edite `projeto.json` e gere as vistas conforme o [contrato](docs/registro-e-verificador.md#vistas-e-migração). O comando preserva arquivos existentes, inclusive vistas manuais. Escolha o modo antes de copiar modelos.
 3. Registre a obra no [índice](projetos/README.md). Para retomar uma obra existente, abra seu README e escolha a atividade no [fluxo](docs/fluxo.md). Confira se ela usa um adaptador próprio antes de executar comandos de escrita.
 
+## Contexto e revisão
+
+Em obras com cadastro v2, comece com `traducao contexto preparar nova --projeto "Minha obra"`. Para uma unidade cadastrada, substitua `nova` pelo ID. O [roteiro de consulta](docs/contexto.md) mostra como pesquisar sem antecipar revelações e conferir a versão salva.
+
 ## Testes locais
 
 Com Python 3.10 ou mais recente, execute na raiz do guia:
