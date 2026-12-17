@@ -73,6 +73,10 @@ As dez passagens organizam a leitura. Ajuste a conferência à [forma literária
 - Execute o verificador da obra, quando houver, e confira os arquivos gerados. Use alertas automáticos para localizar problemas objetivos. A confirmação de sentido, voz, cobertura e falantes exige leitura. Na entrega, indique o arquivo salvo, as correções relevantes e as dúvidas ou limitações que permanecerem.
 - Ao concluir alterações, faça commit e envie os commits ao GitHub pelo remoto `origin` de cada projeto afetado, seguindo o fluxo de branches do repositório. O envio faz parte da entrega e dispensa nova confirmação. Confira se o destino remoto contém os commits. Se o envio falhar, preserve os commits locais e informe a causa.
 
+## Validação após alterações no repositório
+
+Em toda alteração deste repositório, inclusive de instruções, modelos, documentação ou ferramentas, execute antes da entrega o [teste comparativo com Re:Zero](docs/regressao-rezero.md). Compare a base anterior à mudança e a versão candidata nos capítulos A02-C18 e A02-C47. Uma rodada cobre o conjunto de alterações entregue. Registre as revisões, as leituras cegas, os resultados por capítulo, os erros de sentido e as limitações. Mantenha a obra, as aprovações e os textos experimentais fora do commit. Se faltar uma fonte, a base ou uma leitura independente, informe a lacuna e deixe a comparação correspondente pendente.
+
 ## Referência de aplicação
 
 O projeto de Re:Zero mostra como aplicar essas práticas com uma web novel em japonês, uma fonte intermediária em inglês e revisões em português brasileiro. As fontes, o manual de referência, as regras de diálogos e os marcadores de arquivo pertencem ao projeto da obra. [Repositório de Re:Zero](https://github.com/lfquerobin/rezero-webnovel)
