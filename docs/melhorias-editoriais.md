@@ -1,6 +1,16 @@
-# Dois exemplos para a revisão literária
+# Revisão por forma literária
 
-As [dez passagens](../AGENTS.md#traduzir-e-aprovar-por-capítulo) já cobrem ambiguidade, ritmo e continuidade. Estes exemplos servem para consultar quando houver dúvida sobre uma escolha de tradução.
+Nas [dez passagens](../AGENTS.md#traduzir-e-aprovar-por-capítulo), escolha os testes conforme o trecho. Uma canção dentro de um romance pede atenção tanto à voz da personagem quanto ao verso.
+
+| Forma | O que conferir |
+| --- | --- |
+| Romance e conto | Compare o que o leitor e a personagem sabem antes da próxima pista. Título, artigo, pronome, concordância ou rótulo de fala podem revelar uma identidade cedo demais. Experimente mudar a ordem da frase sem apagar a pista. |
+| Poesia e canção | Compare acentos, pausas, sons recorrentes e o ritmo da passagem de um verso ao seguinte. Distinga a parte fixa do refrão da variação deliberada. Depois de ajustar a sonoridade, confira de novo o sentido e as imagens. |
+| Teatro e roteiro | Separe falas e rubricas. Confira entradas, silêncios, interrupções e falas simultâneas. Teste se a respiração permite dizer a fala no tempo da cena. |
+| Ensaio e memórias | Acompanhe o argumento, as citações, a ironia e o grau de certeza. Distinga a crença da época do que o narrador soube depois. |
+| Carta e diário | Preserve datas, formas de tratamento, lacunas e mudanças de intimidade com o destinatário. |
+
+Em diálogos multilíngues, confira quem entende cada fala. Se uma personagem passar a falar português no original, preserve a mudança de idioma de forma consistente, sem inventar outra língua.
 
 ## Quando uma palavra antecipa a piada
 

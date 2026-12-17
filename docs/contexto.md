@@ -20,8 +20,20 @@ Os registros estruturados são opcionais. Consulte o [guia de registro](registro
 ```
 
 - Sem `visivel_apos`, a consulta usa `escopo.inicio` quando aponta para uma ordem cadastrada. Sem os dois limites, o termo fica fora da busca. Use `indexar: false` para excluir uma entrada. Separe decisões futuras, inclusive variantes, de notas anteriores. A ferramenta confia nos limites informados.
-- Em `vozes`, só entram exemplos confirmados da edição e de unidades anteriores. Tanto a voz quanto o exemplo respeitam `indexar` e `visivel_apos`. Em `memoria`, a consulta exige obra, versão, continuidade, unidade e limite anteriores, além da correspondência com o arquivo salvo. Uma memória simples continua disponível pelo comando próprio.
+- Em `vozes`, só entram exemplos confirmados da edição que ainda constem no arquivo da unidade anterior correspondente. Tanto a voz quanto o exemplo respeitam `indexar`, escopo e `visivel_apos`. Para distinguir homônimos, use o ID na busca. Cada item em `vozes.identificadores` identifica a voz e o exemplo na mesma posição de `vozes.exemplos`. Confira os IDs listados em `exemplos_divergentes` depois da redação independente.
+- Em `memoria`, a consulta exige obra, versão, referência, continuidade completa e correspondência com o texto salvo. O trecho aguarda o último limite de visibilidade de todos os saberes, termos e vozes vinculados. Um termo inativo, um exemplo hipotético ou um exemplo diferente do trecho impede sua recuperação. A busca geral ainda pode encontrar o texto do capítulo por outras vias. Unidades em `convencoes.memoria.excluir_unidades` ficam fora da transição e da busca nos capítulos.
 - Confirme o contexto na fonte. Uma busca sem resultados pode indicar falta de indexação. A consulta protege a sequência narrativa, sem isolar fisicamente os arquivos.
+
+## Consulta por cena
+
+Para conferir o que uma personagem sabe em determinado momento, use os IDs da obra. Por exemplo, para preparar C03 na perspectiva de Lia e consultar o que Rui sabe no ciclo A, use
+
+```powershell
+traducao contexto preparar C03 --ciclo A --ponto-de-vista lia --conhecimento rui --projeto "../Minha obra"
+traducao contexto buscar C03 "Lua" --ciclo A --ponto-de-vista lia --projeto "../Minha obra"
+```
+
+O par `--ciclo` e `--ponto-de-vista` restringe os exemplos aos segmentos da cena com os dois campos correspondentes. A opção `--conhecimento` exige ainda uma entrada para a personagem nesse ciclo. O segundo comando dispensa essa exigência. As duas consultas omitem a transição, a prosa avulsa, o glossário e as vozes sem classificação de cena. Sem segmentos elegíveis, a lista permanece vazia. Para investigar lembranças recuperadas em outro ciclo depois da redação, consulte a [memória por momento narrativo](registro-e-verificador.md#memória-por-momento-narrativo).
 
 ## Depois de congelar a redação
 

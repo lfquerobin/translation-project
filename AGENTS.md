@@ -17,6 +17,7 @@ Para obras em EPUB com entrega em Markdown, siga o [guia de preparação do volu
 
 - Confira se o original e qualquer fonte intermediária correspondem à mesma versão e unidade da obra. Compare títulos, numeração, edição e começo e fim quando houver dúvida. Trate índices de erros e guias de outras versões como referências para investigar passagens.
 - Leia as fontes inteiras antes de traduzir. Consulte o capítulo anterior quando houver retomada, além do glossário, das referências de voz e das dúvidas já registradas. Selecione o contexto pertinente à cena, ao interlocutor e ao que as personagens e o leitor sabem naquele ponto.
+- Em [retradução independente](docs/fluxo.md#leitura-independente), limite essas consultas aos registros anteriores já disponíveis naquele ponto. Preserve a nova redação antes de abrir a tradução e as fichas da unidade em curso.
 - Use o original para conferir sentido, sujeitos, ações, referentes, negações, quantificadores, grau de certeza, causalidade e ordem temporal. Confira a fonte intermediária quando for utilizada. Se uma fonte necessária estiver inacessível, registre o que ficou sem cotejo e mantenha a etapa correspondente em aberto.
 - Quando o projeto acompanhar um manual ou uma fonte online, compare o texto da obra e as notas. Desconsidere alterações apenas de navegação, estilos, scripts, espaços ou elementos automáticos. Quando houver mudança de conteúdo relevante, preserve uma captura datada ou outro registro verificável e identifique as passagens afetadas.
 
@@ -48,17 +49,17 @@ Trate cada capítulo como uma unidade de tradução e aprovação. Prólogos, ep
 
 Desde a primeira redação editorial, trabalhe cada unidade para entrega em versão final, com atenção à precisão do sentido, à voz, ao ritmo e à naturalidade. Reserve a indicação de versão final para a unidade que concluiu todas as etapas pela edição de trabalho. Registre separadamente o alcance do cotejo com o original.
 
-As dez passagens organizam a leitura. Registre os resultados nas etapas existentes, sem criar dez aprovações.
+As dez passagens organizam a leitura. Ajuste a conferência à [forma literária do trecho](docs/melhorias-editoriais.md), inclusive em poemas, cartas ou canções dentro de um capítulo. Registre os resultados nas etapas existentes, sem criar dez aprovações.
 
 1. **Preparação.** Delimite unidade, edição, fontes, cena anterior, decisões e pendências conforme [Preparar a tradução](#preparar-a-tradução).
 2. **Leitura integral.** Confirme a correspondência pelos limites e leia o original e a intermediária disponível por inteiro. Identifique efeitos que dependem da cena completa. Em revisão, leia também o português vigente.
 3. **Redação.** Traduza em português literário natural, mantendo intenção, voz e efeito literário. Em revisão, preserve soluções defensáveis.
-4. **Fidelidade.** Volte a cada fonte do início ao fim. Confira sujeitos, ações, referentes, negações, quantificadores, intensidade, certeza, ambiguidades, tempo, causalidade, imagens e perspectiva.
-5. **Cobertura.** Alinhe cenas, limites, separadores, notas e imagens nas versões pertinentes. Confira todas as frases mesmo em parágrafos reunidos ou divididos. Procure omissões, duplicações e cortes.
+4. **Fidelidade.** Volte a cada fonte do início ao fim. Confira sujeitos, ações, referentes, negações, quantificadores, intensidade, certeza, ambiguidades, tempo, causalidade, imagens e perspectiva. Quando houver ambiguidade, pare antes da próxima pista e compare o que o leitor pode deduzir em cada língua.
+5. **Cobertura.** Alinhe cenas, limites, separadores, notas e imagens nas versões pertinentes. Confira cada frase, verso e rubrica mesmo em parágrafos reunidos ou divididos. Procure omissões, duplicações e cortes.
 6. **Falantes.** Confira atribuições, interrupções, pensamentos, citações e anonimato conforme [Traduzir prosa e diálogos](#traduzir-prosa-e-diálogos).
 7. **Vozes.** Compare registro, tratamento, emoção e ironia com o interlocutor, a situação e a evolução das relações.
-8. **Naturalidade.** Leia o português continuamente sem a fonte à vista. Ouça o ritmo das transições, das interrupções, das falas curtas, dos gritos e das trocas de falante.
-9. **Continuidade.** Confira termos, repetições intencionais e retomadas entre cenas ou ciclos, respeitando o conhecimento disponível naquele instante. Releia a preparação e o desfecho de piadas e jogos de palavras em conjunto.
+8. **Naturalidade.** Leia o português continuamente sem a fonte à vista. Ouça o ritmo das transições, das interrupções, das falas curtas, dos gritos e das trocas de falante. Compare as variações de um refrão no mesmo andamento.
+9. **Continuidade.** Confira termos, repetições intencionais e retomadas entre cenas ou ciclos, respeitando o conhecimento disponível naquele instante. Releia a preparação e o desfecho de piadas e jogos de palavras em conjunto. No diálogo, teste a fala sozinha e depois com a réplica. Confira [onde registrar cada pista](docs/fluxo.md#pistas-e-retomadas).
 10. **Finalização.** Recoteje cada passagem alterada. Reabra o arquivo salvo e confira cabeçalho, nomes, diálogos, notas e posição das imagens. Registre evidências, execute os verificadores disponíveis e revise a entrega. Justifique diferenças legítimas, como a separação de fala e narração.
 
 ## Registrar e entregar

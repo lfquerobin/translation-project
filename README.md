@@ -4,6 +4,8 @@ Guia para criar e manter projetos de tradução literária para o português bra
 
 - [Guia editorial](AGENTS.md)
 - [Roteiro para traduzir, revisar e retomar](docs/fluxo.md)
+- [Revisão por forma literária e exemplos de ambiguidades](docs/melhorias-editoriais.md)
+- [Consulta por cena, ciclo e ponto de vista](docs/contexto.md#consulta-por-cena)
 - [Como criar um projeto e preencher os arquivos](docs/criar-projeto.md)
 - [Como traduzir um EPUB para Markdown](docs/traduzir-epub.md)
 - [Inventário e verificação de EPUB](docs/registro-e-verificador.md#verificador-de-epub-e-markdown)

@@ -161,6 +161,10 @@ class MemoriaTest(unittest.TestCase):
         self.assertEqual(len(self.busca(ate="C03", conhecimento="p", ciclo="b")), 3)
         self.assertFalse(self.busca(ate="C03", conhecimento="p", ciclo="a"))
         self.assertFalse(self.busca(ate="C03", conhecimento="q", ciclo="b"))
+        self.assertEqual([s["id"] for s in self.busca(ate="C03", ciclo="a", ponto_de_vista="homonimo-2")], ["S2"])
+        self.assertFalse(self.busca(ate="C03", conhecimento="p", ciclo="b", ponto_de_vista="homonimo-2"))
+        with self.assertRaises(ValueError):
+            self.busca(ponto_de_vista="homonimo-2")
         self.dados["convencoes"]["glossario"] = "termos.json"
         termo = {"id": "T1", "original": "example", "idioma": "en", "traducao": "nova escolha",
                  "estado": "preferencia", "historico": [{"forma_anterior": "sintetico"}],
@@ -170,6 +174,9 @@ class MemoriaTest(unittest.TestCase):
         gravar()
         self.assertFalse(ids("T1", "termo", "C01"))
         self.assertEqual(ids("T1", "termo", "C02"), ["S1", "S2"])
+        termo["estado"] = "revogado"
+        (self.raiz / "termos.json").write_text(json_texto({"schema": 1, "termos": [termo]}), encoding="utf-8")
+        self.assertNotIn("S2", ids("S1", "retomada"))
         self.segmentos[0]["indexar"] = False
         gravar()
         self.assertFalse(ids("S1", "retomada"))

@@ -6,6 +6,7 @@ import tempfile
 import unittest
 
 from fixtures import PAGINA, entradas_epub, gravar_epub, xhtml
+from src.translation_project.epub import Pacote, extrair_pagina
 from test_verificar_epub import executar
 
 
@@ -65,6 +66,67 @@ class ImportacaoTest(unittest.TestCase):
         self.assertFalse(a["proposta"]["spine"][3]["linear"])
         self.assertEqual(list(self.raiz.iterdir()), [self.epub])
         self.assertEqual(self.epub.read_bytes(), antes)
+
+    def test_leitura_preserva_versos_e_avisa_sobre_forma_e_links_do_corpo(self):
+        self.entradas[PAGINA] = xhtml(
+            '<p><ruby>海<rt>うみ</rt></ruby>\n  azul<br/> <em>cresce</em>.</p>'
+            '<a href="#aqui" id="aqui">A</a><a href="extra.xhtml#se%C3%A7%C3%A3o">B</a>'
+            '<a href="https://example.org/">C</a><a href="extra.xhtml#ausente">D</a>'
+            '<a href="faltou.xhtml">E</a><a href="../../escape.xhtml">F</a>'
+        )
+        self.entradas["OEBPS/extra.xhtml"] = xhtml('<p xml:id="seção">Aqui.</p>')
+        gravar_epub(self.epub, self.entradas)
+        with Pacote.abrir(self.epub) as pacote:
+            eventos, _ = extrair_pagina(pacote, PAGINA)
+        self.assertEqual(eventos[0], ("texto", "海 azul\ncresce."))
+        proposta = self.importar()["proposta"]
+        avisos = proposta["diagnosticos"]
+        self.assertEqual(sorted(a["codigo"] for a in avisos), [
+            "XHTML_ENFASE", "XHTML_LINK_AUSENTE", "XHTML_LINK_FRAGMENTO", "XHTML_LINK_INVALIDO", "XHTML_RUBY",
+        ])
+        self.assertTrue(all(a["caminho"] == PAGINA for a in avisos))
+        self.assertEqual(proposta["spine"][2]["eventos"][0]["linhas"], 2)
+
+    def test_esqueleto_por_bloco_alinha_paginas_e_detecta_marcadores(self):
+        self.entradas[PAGINA] = xhtml('<p>Mar<br/>azul.</p><img src="gravura.png"/><hr/>')
+        gravar_epub(self.epub, self.entradas)
+        opcoes = self.confirmacao() + ["--esqueleto-por-bloco", "--extrair-imagens", "--deduplicar"]
+        self.dados["unidades"] = [{"id": "A", "markdown": "Textos/Parte A.md",
+                                   "paginas": ["p0001", "p0003", "p0004", "p0005"]}]
+        self.confirmado.write_text(json.dumps(self.dados), encoding="utf-8")
+        self.importar("--esqueleto-por-bloco", codigo=2)
+        self.importar(*opcoes, "--esqueleto", codigo=2)
+        inventario = self.importar(*opcoes, "--dry-run")["inventario"]
+        unidade = inventario["unidades"][0]
+        self.assertEqual(unidade["alinhamento"], [
+            {"origem": [f"e{n}"], "destino": [f"m{n}"]} for n in (2, 5, 6)])
+        pasta = self.raiz / "Volume 01"
+        self.assertFalse(pasta.exists())
+        self.assertEqual(self.importar(*opcoes, "--aplicar")["inventario"], inventario)
+        self.assertEqual(self.importar(*opcoes, "--aplicar")["novos"], [])
+        registro = pasta / "inventário.json"
+        caminho = pasta / unidade["markdown"]
+        imagem = f"![](../{unidade['imagens'][0]['markdown']})"
+        blocos = caminho.read_text(encoding="utf-8").strip().split("\n\n")
+        self.assertEqual(blocos, [
+            imagem, "<!-- Tradução pendente e2 (2 linhas) -->", imagem, "***",
+            "<!-- Tradução pendente e5 -->", "<!-- Tradução pendente e6 (2 linhas) -->", imagem, "***",
+        ])
+        for item in unidade["imagens"]:
+            item["estado"] = "sem_texto"
+        registro.write_text(json.dumps(inventario), encoding="utf-8")
+        blocos[1] = blocos[5] = "Mar  \nazul."
+        for pendente in ("Extra.\n<!-- Tradução pendente e5 -->", "[TODO]"):
+            blocos[4] = pendente
+            caminho.write_text("\n\n".join(blocos), encoding="utf-8")
+            resultado = executar(self.epub, registro, "--json")
+            self.assertEqual(resultado.returncode, 1, resultado.stdout + resultado.stderr)
+            self.assertEqual([d["codigo"] for d in json.loads(resultado.stdout)["diagnosticos"]],
+                             ["TRADUCAO_PENDENTE"])
+        blocos[4] = "Extra."
+        caminho.write_text("\n\n".join(blocos), encoding="utf-8")
+        resultado = executar(self.epub, registro, "--estrito", "--json")
+        self.assertEqual(resultado.returncode, 0, resultado.stdout + resultado.stderr)
 
     def test_importacao_repetida_preserva_revisoes_e_nao_sobrescreve(self):
         argumentos = self.confirmacao() + ["--extrair-imagens", "--deduplicar", "--esqueleto"]

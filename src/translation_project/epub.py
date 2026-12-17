@@ -195,6 +195,50 @@ class Edicao:
     avisos: list[tuple[str, str]]
 
 
+def _ancoras(raiz):
+    return {valor for no in raiz.iter() for valor in
+            (no.get("id"), no.get("name"), no.get("{http://www.w3.org/XML/1998/namespace}id")) if valor}
+
+
+class RevisaoXHTML:
+    """Pistas para a importação, sem reabrir páginas nem exigir correções no original."""
+
+    def __init__(self):
+        self.ancoras = {}
+        self.links = set()
+        self.avisos = set()
+
+    def coletar(self, pagina, raiz, corpo):
+        self.ancoras[pagina] = _ancoras(raiz)
+        for no in corpo.iter():
+            tag = no.tag.rsplit("}", 1)[-1]
+            if tag == "ruby":
+                self.avisos.add((pagina, "XHTML_RUBY", "Confira as leituras ruby na edição original."))
+            elif tag in {"em", "strong", "b", "i"}:
+                self.avisos.add((pagina, "XHTML_ENFASE", "Confira os destaques tipográficos no original."))
+            elif tag == "a" and no.get("href"):
+                self.links.add((pagina, no.get("href")))
+
+    def diagnosticos(self, entradas):
+        for pagina, href in sorted(self.links):
+            try:
+                url = urlsplit(href)
+                if url.scheme or url.netloc:
+                    continue
+                destino = resolver_epub(pagina, href)
+                fragmento = unquote(url.fragment, errors="strict")
+            except ValueError:
+                yield pagina, "XHTML_LINK_INVALIDO", f"Confira o caminho do link: {href}"
+                continue
+            if destino not in entradas:
+                yield pagina, "XHTML_LINK_AUSENTE", f"Destino ausente no EPUB: {href}"
+            elif fragmento and destino not in self.ancoras:
+                yield pagina, "XHTML_LINK_NAO_CONFERIDO", f"Confira a âncora fora das páginas lidas: {href}"
+            elif fragmento and fragmento not in self.ancoras[destino]:
+                yield pagina, "XHTML_LINK_FRAGMENTO", f"Âncora ausente no EPUB: {href}"
+        yield from sorted(self.avisos)
+
+
 def ler_edicao(epub):
     container = epub.xml("META-INF/container.xml")
     rootfile = container.find(".//{*}rootfile")
@@ -245,9 +289,7 @@ def ler_edicao(epub):
             avisos.append(("NAV_FORA_SPINE", f"Destino fora do spine: {href}"))
         elif fragmento:
             if destino not in ancoras:
-                ancoras[destino] = {valor for no in epub.xml(destino).iter()
-                                    for valor in (no.get("id"), no.get("name"),
-                                                  no.get("{http://www.w3.org/XML/1998/namespace}id")) if valor}
+                ancoras[destino] = _ancoras(epub.xml(destino))
             if fragmento not in ancoras[destino]:
                 avisos.append(("NAV_FRAGMENTO", f"Fragmento ausente no sumário: {href}"))
 
@@ -282,12 +324,14 @@ IGNORADOS = {"script", "style", "rt", "rp", "template"}
 MIDIA = {"video", "audio", "object", "iframe", "math", "canvas", "input"}
 
 
-def extrair_pagina(epub, pagina, *, legado=False):
+def extrair_pagina(epub, pagina, *, legado=False, revisao=None):
     raiz = epub.xml(pagina)
     tag_raiz = raiz.tag.rsplit("}", 1)[-1]
     corpo = raiz if tag_raiz == "svg" else raiz.find(".//{*}body")
     if corpo is None:
         raise ValueError(f"Página XHTML sem corpo: {pagina}")
+    if revisao is not None:
+        revisao.coletar(pagina, raiz, corpo)
     eventos, avisos = [], []
 
     def imagem(no):
@@ -324,20 +368,22 @@ def extrair_pagina(epub, pagina, *, legado=False):
         if tag in BLOCOS:
             descarregar(pendente)
         if no.text:
-            pendente.append(no.text)
+            pendente.append(no.text.replace("\n", " "))
         if tag == "br":
-            pendente.append(" ")
+            pendente.append("\n")
         for filho in no:
             coletar(filho, pendente)
             if filho.tail:
-                pendente.append(filho.tail)
+                pendente.append(filho.tail.replace("\n", " "))
         if tag in BLOCOS:
             descarregar(pendente)
 
     def descarregar(pendente):
-        texto = " ".join("".join(pendente).split())
+        # A indentação do XHTML é espaço comum. Só <br> separa versos no mesmo bloco.
+        linhas = "".join(pendente).split("\n")
+        texto = "\n".join(" ".join(linha.split()) for linha in linhas)
         pendente.clear()
-        if texto:
+        if texto.strip():
             eventos.append(("texto", texto))
 
     if not legado:
@@ -364,9 +410,9 @@ def extrair_pagina(epub, pagina, *, legado=False):
     return eventos, list(dict.fromkeys(avisos))
 
 
-def eventos_item(epub, item, *, legado=False):
+def eventos_item(epub, item, *, legado=False, revisao=None):
     if item.tipo in {"", "application/xhtml+xml", "text/html", "image/svg+xml"}:
-        return extrair_pagina(epub, item.caminho, legado=legado)
+        return extrair_pagina(epub, item.caminho, legado=legado, revisao=revisao)
     if item.tipo.startswith("image/"):
         return [("imagem", item.caminho)], []
     return [], [("SPINE_NAO_SUPORTADO", f"Mídia do spine requer conferência manual: {item.tipo}.")]

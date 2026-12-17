@@ -18,6 +18,8 @@ python -B -m src.translation_project importar "../edicao.epub" --projeto "../obr
 
 A proposta JSON inclui SHA-256, metadados, manifesto, spine, navegação, ocorrências de imagens e agrupamentos sugeridos. O spine preserva capas, extras, páginas sem entrada no sumário, itens não lineares e repetições. Revise as sugestões e prepare um arquivo de confirmação no formato abaixo. Os IDs `p0001`, `p0002` e seguintes correspondem a ocorrências do spine, não a nomes de arquivo.
 
+Consulte também os diagnósticos da proposta. Eles indicam onde conferir leituras em `ruby`, destaques tipográficos e links internos no corpo das páginas, inclusive chamadas de notas. A descoberta confere as âncoras das páginas lidas, indica links com fragmentos fora desse conjunto e dispensa consultas externas. As quebras explícitas `<br>` permanecem no mesmo bloco de texto. Nesse caso o evento informa o número de `linhas` para ajudar a conferir versos e diálogos.
+
 ```json
 {
   "sha256_epub": "<copie o valor da proposta>",
@@ -36,7 +38,14 @@ python -B -m src.translation_project inventario gerar "../edicao.epub" --projeto
 python -B -m src.translation_project inventario gerar "../edicao.epub" --projeto "../obra" --confirmacao "../confirmacao.json" --saida "Volume 01/inventario.json" --aplicar --extrair-imagens --esqueleto
 ```
 
-`--extrair-imagens` e `--esqueleto` são opcionais. O esqueleto contém sumário e arquivos vazios de tradução, com indicação de pendência. `--deduplicar` usa o SHA-256 da arte para compartilhar cópias físicas e manter cada ocorrência no inventário. A inspeção começa pendente e o alinhamento v2 precisa ser preenchido. Arquivos existentes idênticos são reaproveitados. Um arquivo divergente bloqueia a gravação, para que a revisão anterior possa ser comparada e preservada.
+Para criar o sumário e os arquivos das unidades, escolha uma das duas opções na simulação e na gravação.
+
+- `--esqueleto` cria arquivos de tradução vazios com um comentário de pendência. Preencha o alinhamento v2 ao montar o texto.
+- `--esqueleto-por-bloco` intercala comentários de tradução pendente, links relativos para as imagens e separadores de cena. Use `--extrair-imagens` para copiar também as ilustrações. O inventário já propõe um alinhamento de um para um para cada bloco de texto. A numeração recomeça em cada unidade e conta também imagens e separadores. Por exemplo, depois de uma imagem de abertura, o primeiro texto liga `e2` a `m2`.
+
+Substitua cada comentário pela tradução e confira as quebras no original. O verificador acusa os marcadores pendentes mesmo que já haja prosa no bloco. Confira o alinhamento proposto e ajuste os grupos e a numeração se unir ou dividir blocos, registrando a justificativa. O alinhamento inicial não comprova cobertura.
+
+Sem essas opções, a importação gera apenas o inventário e as imagens solicitadas. `--deduplicar` usa o SHA-256 da arte para compartilhar cópias físicas e manter cada ocorrência no inventário. A inspeção começa pendente. Arquivos existentes idênticos são reaproveitados. Um arquivo divergente bloqueia a gravação, para que a revisão anterior possa ser comparada e preservada.
 
 ## Registrar a inspeção de cada imagem
 

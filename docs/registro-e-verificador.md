@@ -165,10 +165,15 @@ Para adotar registros estruturados, configure os caminhos relativos em `convenco
 ```powershell
 traducao glossario verificar --projeto "../obra" --estrito
 traducao glossario afetadas --projeto "../obra" --termo TERMO-001
+traducao glossario afetadas --projeto "../obra" --termo TERMO-001 --volume V01 --incluir-citacoes
 traducao vozes verificar --projeto "../obra"
 ```
 
 Cadastre formas inteiras em `variantes_alerta`. Uma forma pode ser texto ou um objeto com `forma` e `flexoes` explicitamente registradas. A busca normaliza Unicode em NFC sem retirar acentos. Use `sensivel_caixa` para exigir a caixa registrada. `contexto_busca` e `excluir_contexto` limitam a busca na mesma linha. `edicao` e `escopo.inicio`/`fim` delimitam a aplicação narrativa. Citações entre aspas e código são ignorados por padrão. Os alertas localizam candidatas para revisão humana. A busca de afetadas também considera a forma adotada, variantes aceitas e formas anteriores do histórico.
+
+Faça a consulta depois da redação independente. Use `--unidade` ou `--volume` para limitar os arquivos. Na mudança de uma decisão, repita a busca com `--incluir-citacoes` para investigar exceções sem editar a regra. A detecção cobre pares de aspas na mesma linha, inclusive 「 」 e 『 』. Confira à parte citações aninhadas ou divididas entre linhas. Para escritas sem espaços, `--sem-espacos` busca trechos literais também nos critérios de contexto. Confira os resultados parciais dentro de outras palavras.
+
+Compare a contagem de `selecionadas` com os IDs de `examinadas`. Só são abertas unidades com formas de busca aplicáveis. Uma seleção vazia ou um arquivo aplicável ausente encerra a consulta com código 2. Os `diagnosticos` continuam disponíveis e cada item de `ocorrencias` traz o termo, a forma encontrada, a unidade, a linha e a coluna. Ambas as posições começam em 1 no texto normalizado em NFC.
 
 Vozes usam IDs próprios, inclusive para personagens com o mesmo nome. Uma hipótese pode ficar sem referência. Um exemplo confirmado exige edição, unidade, referência e os trechos original e traduzido. Associe as ocorrências confirmadas ao ID da voz quando útil. Preserve no registro candidatos e contexto e mantenha o tratamento independente do anonimato narrativo.
 
@@ -198,7 +203,11 @@ Para ativar a classificação narrativa, declare `obra` e `versao` na raiz de se
 3. Vincule `termos` aos IDs do glossário e `voz` ao ID da voz e do exemplo na mesma unidade. Declare `visivel_apos` em cada ficha e exemplo usado. O conjunto aguarda o último limite. Sem classificação do segmento ou de uma ficha vinculada, o conjunto fica oculto. Confira a edição, o escopo e a igualdade do excerto com o exemplo. Para uma identidade revelada mais tarde, use uma ficha separada.
 4. No trecho posterior, aponte `retomada.origem` para o ID do segmento inicial. Use `identica` para redação igual, `variacao_deliberada` para mudança intencional ou `semelhanca_nao_confirmada` para investigação. A consulta por origem mostra apenas relações cujas duas pontas passaram pelos filtros.
 
-Acrescente ao comando de busca acima `--tipo frase` para sequência literal no português, ignorando caixa. Com `--tipo personagem`, passe o ID exato da voz, do falante confirmado ou do ponto de vista. Com `--tipo retomada`, passe o ID de origem. Combine `--conhecimento ID --ciclo ID` para limitar ao que esse personagem sabe. Os resultados seguem a ordem de leitura.
+Acrescente ao comando de busca acima `--tipo frase` para sequência literal no português, ignorando caixa. Com `--tipo personagem`, passe o ID exato da voz, do falante confirmado ou do ponto de vista. Com `--tipo retomada`, passe o ID de origem. Os resultados seguem a ordem de leitura.
+
+Use `--conhecimento ID --ciclo ID` para limitar a busca ao que a personagem sabe nesse ciclo, inclusive lembranças de outros ciclos. Com `--ponto-de-vista ID --ciclo ID`, o ciclo e o ponto de vista da própria cena devem coincidir. Combine os três filtros para exigir ambas as condições. Durante a redação independente, use a [consulta por cena](contexto.md#consulta-por-cena), que dispensa o índice e restringe a leitura aos arquivos anteriores.
+
+O índice narrativo omite segmentos vinculados a decisões inativas ou exemplos de voz sem confirmação. Após mudar esses vínculos, atualize o índice. Para localizar formas de uma decisão revogada em todo o texto, use `glossario afetadas --termo ID --incluir-citacoes`.
 
 Ao mudar uma decisão, preserve a forma anterior em `historico`, atualize o índice e consulte `--tipo termo` com o ID. Confira os vínculos e as coincidências de forma atual, anterior ou variante nos excertos classificados. A busca ampla `glossario afetadas` percorre capítulos inteiros sem limite de revelação. Nenhuma das consultas altera o português.
 

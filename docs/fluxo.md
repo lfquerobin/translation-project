@@ -13,9 +13,17 @@ Escolha uma atividade. Use as [dez passagens](../AGENTS.md#traduzir-e-aprovar-po
 
 ## Leitura independente
 
+Na retradução independente, leia as fontes da unidade e consulte apenas o [contexto anterior](contexto.md#durante-a-redação-independente) da mesma edição e continuidade. Salve a proposta separadamente antes de abrir a tradução anterior, as justificativas e as pendências da unidade. Se já viu a solução anterior, registre essa exposição e descreva o trabalho como retradução sem leitura cega.
+
 Em trechos difíceis, reserve a justificativa anterior. Releia o original com a cena, identifique o que a gramática permite e formule outra leitura antes de consultar a primeira análise. Compare depois as duas hipóteses com a intermediária e o contexto. Registre na evidência da etapa o trecho, as leituras, o indício decisivo ou a ambiguidade preservada. Se a dúvida editorial alterar o sentido, mantenha a etapa aberta. Uma segunda leitura própria continua sendo do mesmo responsável.
 
 Priorize omissões e erros de sentido antes de ajustar voz, ritmo e apresentação. Não troque uma formulação defensável por preferência. Preserve alterações expressas do usuário. Se houver conflito com a fonte, registre o trecho e a divergência para decisão, sem desfazer a escolha.
+
+## Pistas e retomadas
+
+Quando uma escolha depender de uma retomada, registre na decisão ou pendência da primeira cena o trecho, as leituras possíveis ali e o que conferir depois. Guarde a explicação na unidade em que a obra a revela. Em [*A Single Turn*](melhorias-editoriais.md#quando-uma-palavra-antecipa-a-piada), por exemplo, a ficha da parte II pode perguntar se a tarifa conta atrações ou pessoas. O desafio da irmã fica na ficha da parte III.
+
+Ao chegar à retomada, releia a primeira ocorrência e as variações na ordem narrativa. Se alterar a primeira ocorrência, releia-a isoladamente. Registre na etapa afetada os trechos reconferidos e eventuais perdas. Se a ambiguidade for intencional, pode encerrar a dúvida editorial ao confirmar que a tradução preserva as leituras sustentadas pela fonte.
 
 ## Registro e retomada
 

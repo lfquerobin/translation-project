@@ -46,7 +46,9 @@ class ContextoTest(unittest.TestCase):
         (self.raiz / "v.json").write_text(json.dumps(dict(schema=1, vozes=vozes)), "utf8")
         self.arquivo.write_text("Lua!\nLuares.", "utf8")
         self.dados["convencoes"]["memoria"] = {"segmentos": "memoria.json"}
-        trecho = dict(unidade="C01", traducao="Lua!", continuidade={"id": "mar"}, visivel_apos="C01")
+        cena = dict(id="mar", ciclo="1", acontecimento="noite", ponto_de_vista="sol",
+                    ordem_interna=1, conhecimento=[])
+        trecho = dict(unidade="C01", traducao="Lua!", referencia="p. 1", continuidade=cena, visivel_apos="C01")
         segmentos = [dict(trecho, id="livre", termos=["lua"]),
                      dict(trecho, id="restrito", termos=["futuro"]),
                      dict(trecho, id="posterior", visivel_apos="C02")]

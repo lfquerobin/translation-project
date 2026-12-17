@@ -10,7 +10,7 @@ from zipfile import BadZipFile
 from zlib import error as ErroCompressao
 
 from .arquivos import json_texto, ler_json
-from .editorial import abrir_editorial, ocorrencias_glossario, validar_vozes
+from .editorial import abrir_editorial, consultar_glossario, validar_vozes
 from .epub import Pacote, caminho_registro
 from .importacao import confirmar, conferir_destinos, descobrir, publicar_importacao
 from .inicializacao import iniciar
@@ -39,7 +39,8 @@ def _contexto(args):
     if args.acao == "buscar" and not args.termo.strip():
         raise ValueError("Informe um termo de busca.")
     if args.acao in ("preparar", "buscar"):
-        resultado = preparar(raiz, dados, args.unidade, args.termo, args.limite)
+        resultado = preparar(raiz, dados, args.unidade, args.termo, args.limite,
+                             ciclo=args.ciclo, ponto_de_vista=args.ponto_de_vista, conhecimento=args.conhecimento)
     else:
         resultado = retomar(raiz, dados, args.unidade)
     print(json_texto(resultado), end="")
@@ -81,7 +82,7 @@ def _copia(args):
 def _importar(args):
     if args.aplicar and not args.saida:
         raise ValueError("--aplicar exige --saida.")
-    if (args.extrair_imagens or args.esqueleto or args.deduplicar) and not args.confirmacao:
+    if (args.extrair_imagens or args.esqueleto or args.esqueleto_por_bloco or args.deduplicar) and not args.confirmacao:
         raise ValueError("Extração, deduplicação e esqueleto exigem --confirmacao.")
     projeto = args.projeto.resolve() if args.projeto else Path.cwd()
     if args.projeto and not projeto.is_dir():
@@ -104,7 +105,8 @@ def _importar(args):
                 "igual" if hash_anterior == proposta["sha256_epub"] else "alterada",
             }
         if args.confirmacao:
-            registro, imagens = confirmar(epub, proposta, ler_json(args.confirmacao), deduplicar=args.deduplicar)
+            registro, imagens = confirmar(epub, proposta, ler_json(args.confirmacao), deduplicar=args.deduplicar,
+                                         esqueleto_por_bloco=args.esqueleto_por_bloco)
             relatorio["inventario"] = registro
             relatorio["imagens"] = imagens
             if saida:
@@ -112,7 +114,7 @@ def _importar(args):
             if args.aplicar:
                 relatorio["novos"] = publicar_importacao(
                     epub, saida.parent, saida, registro, imagens, extrair=args.extrair_imagens,
-                    esqueleto=args.esqueleto,
+                    esqueleto=args.esqueleto, proposta_blocos=proposta if args.esqueleto_por_bloco else None,
                 )
         elif args.aplicar:
             if saida.is_file() and ler_json(saida) == proposta:
@@ -134,7 +136,10 @@ def _argumentos_importar(comando, *, projeto_obrigatorio):
     comando.add_argument("--confirmacao", type=Path, help="agrupamento confirmado em JSON")
     comando.add_argument("--extrair-imagens", action="store_true")
     comando.add_argument("--deduplicar", action="store_true")
-    comando.add_argument("--esqueleto", action="store_true")
+    modo = comando.add_mutually_exclusive_group()
+    modo.add_argument("--esqueleto", action="store_true")
+    modo.add_argument("--esqueleto-por-bloco", action="store_true",
+                      help="prepara marcadores por bloco, imagens, separadores e alinhamento inicial")
     comando.set_defaults(executar=_importar)
 
 
@@ -191,9 +196,12 @@ def _editorial(args):
         return 0
     if args.unidade and args.unidade not in unidades:
         raise ValueError(f"Unidade desconhecida: {args.unidade}")
-    achados = ocorrencias_glossario(registro, dados, raiz, termo_id=getattr(args, "termo", None), unidade_id=args.unidade)
-    print(json_texto({"schema": 1, "diagnosticos": [asdict(item) for item in achados]}), end="")
-    return int(bool(achados) and getattr(args, "estrito", False))
+    resultado = consultar_glossario(
+        registro, dados, raiz, termo_id=getattr(args, "termo", None), unidade_id=args.unidade,
+        volume=args.volume, incluir_citacoes=args.incluir_citacoes, sem_espacos=args.sem_espacos,
+    )
+    print(json_texto(resultado), end="")
+    return int(bool(resultado["diagnosticos"]) and getattr(args, "estrito", False))
 
 
 def configurar_memoria(memoria, *, integrado=False):
@@ -217,6 +225,7 @@ def configurar_memoria(memoria, *, integrado=False):
     buscar.add_argument("--tipo", choices=("texto", "frase", "termo", "personagem", "retomada"), default="texto")
     buscar.add_argument("--conhecimento", help="ID de quem deve conhecer o acontecimento")
     buscar.add_argument("--ciclo")
+    buscar.add_argument("--ponto-de-vista", help="filtra também o ciclo da cena e o ponto de vista")
 
 
 def _memoria(args):
@@ -232,6 +241,7 @@ def executar_memoria(args, dados, raiz):
         resultado = buscar_memoria(
             dados, raiz, args.consulta, obra=args.obra or dados["obra"], versao=args.versao or dados["versao"],
             ate=args.ate, tipo=args.tipo, conhecimento=args.conhecimento, ciclo=args.ciclo,
+            ponto_de_vista=getattr(args, "ponto_de_vista", None),
             futuro=args.incluir_futuro, trabalho=args.incluir_trabalho, limite=args.limite, sem_fts=args.sem_fts,
         )
     print(json_texto(resultado), end="")
@@ -251,6 +261,9 @@ def main(argv=None):
             acao.add_argument("termo")
         if nome in ("preparar", "buscar"):
             acao.add_argument("--limite", type=int, default=5)
+            acao.add_argument("--ciclo", help="ciclo da cena, exige --ponto-de-vista")
+            acao.add_argument("--ponto-de-vista", help="ID do ponto de vista, exige --ciclo")
+            acao.add_argument("--conhecimento", help="ID de quem conhece o fato no ciclo da cena")
         acao.set_defaults(executar=_contexto, termo="")
     status = comandos.add_parser("status", help="calcula o estado editorial registrado")
     _projeto(status)
@@ -295,7 +308,11 @@ def main(argv=None):
     for nome in ("verificar", "afetadas"):
         acao = acoes_glossario.add_parser(nome)
         _projeto(acao)
-        acao.add_argument("--unidade")
+        recorte = acao.add_mutually_exclusive_group()
+        recorte.add_argument("--unidade")
+        recorte.add_argument("--volume")
+        acao.add_argument("--incluir-citacoes", action="store_true", help="inclui ocorrências entre aspas")
+        acao.add_argument("--sem-espacos", action="store_true", help="busca literal sem fronteiras de palavra")
         acao.set_defaults(executar=_editorial)
         if nome == "afetadas":
             acao.add_argument("--termo", required=True)

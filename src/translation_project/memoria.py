@@ -7,7 +7,7 @@ import sqlite3
 import unicodedata
 
 from .arquivos import hashes_texto, json_texto, ler_json
-from .editorial import _aplicavel, _padrao, _variantes, abrir_editorial, validar_glossario, validar_vozes
+from .editorial import ATIVOS, _aplicavel, _padrao, _variantes, abrir_editorial, validar_glossario, validar_vozes
 from .epub import caminho_registro
 from .registro import calcular_status, indice_unico, lista, objeto, texto, validar_hash
 
@@ -65,7 +65,7 @@ def _narrativa(entrada, item, unidade, unidades, fichas, excluidas):
         if chave not in termos:
             raise ValueError("Termo desconhecido na memória.")
         termo = termos[chave]
-        if not liberar(termo):
+        if termo["estado"] not in ATIVOS or not liberar(termo):
             return False
         entrada["decisoes"].append({k: termo.get(k) for k in ("id", "original", "traducao", "estado", "contexto")})
     if "voz" in item:
@@ -74,6 +74,8 @@ def _narrativa(entrada, item, unidade, unidades, fichas, excluidas):
         if not voz:
             raise ValueError("Voz desconhecida na memória.")
         ex = next((e for e in voz.get("exemplos", []) if e["id"] == link.get("exemplo")), None)
+        if ex and ex["estado"] != "confirmada":
+            return False
         if not ex or ex.get("unidade") != unidade["id"] or ex.get("traducao") != entrada["traducao"]:
             raise ValueError("Exemplo de voz incompatível com o segmento.")
         if not liberar(voz) or not liberar(ex):
@@ -205,7 +207,7 @@ def _segmentos(dados, raiz):
             if not _narrativa(entrada, item, unidade, unidades, fichas, excluidas):
                 continue
             # URLs e caminhos podem conter títulos ainda não classificados.
-            entrada["edicao_trabalho"] = unidade["edicao_trabalho"]
+            entrada["edicao_trabalho"] = unidade.get("edicao_trabalho")
             entrada["fontes"] = {k: sha256(json_texto(f).encode()).hexdigest()
                                  for k, f in unidade["fontes"].items() if f}
             if falante:
@@ -349,12 +351,21 @@ def _corresponde(entrada, tipo, consulta, impacto):
     return True
 
 
+def validar_filtros(ciclo, ponto_de_vista, conhecimento, *, independente=False):
+    for nome, valor in (("--ciclo", ciclo), ("--ponto-de-vista", ponto_de_vista), ("--conhecimento", conhecimento)):
+        if valor is not None:
+            texto(valor, nome)
+    if independente and (ciclo or ponto_de_vista or conhecimento) and not (ciclo and ponto_de_vista):
+        raise ValueError("Na preparação independente, use --ciclo e --ponto-de-vista juntos.")
+    if bool(ciclo) != bool(conhecimento or ponto_de_vista):
+        raise ValueError("Combine --ciclo com --conhecimento ou --ponto-de-vista.")
+
+
 def buscar(dados, raiz, consulta, *, obra, versao, ate, futuro=False, trabalho=False, limite=10, sem_fts=False,
-           tipo="texto", conhecimento=None, ciclo=None):
+           tipo="texto", conhecimento=None, ciclo=None, ponto_de_vista=None):
     if tipo not in ("texto", "frase", "termo", "personagem", "retomada"):
         raise ValueError("Tipo de busca desconhecido.")
-    if bool(conhecimento) != bool(ciclo):
-        raise ValueError("Use --conhecimento e --ciclo juntos.")
+    validar_filtros(ciclo, ponto_de_vista, conhecimento)
     entradas, unidades, obra_atual = _segmentos(dados, raiz)
     texto(versao, "versao")
     if obra != obra_atual or ate not in unidades:
@@ -400,6 +411,9 @@ def buscar(dados, raiz, consulta, *, obra, versao, ate, futuro=False, trabalho=F
             continue
         entrada = entradas[id][0]
         if (entrada["versao"] != versao or entrada["obra"] != obra or entrada["ordem_visivel"] > ordem):
+            continue
+        cena = entrada.get("continuidade", {})
+        if ponto_de_vista and (cena.get("ciclo") != ciclo or cena.get("ponto_de_vista") != ponto_de_vista):
             continue
         if conhecimento and not any(p == conhecimento and c == ciclo and o <= ordem
                                     for p, c, o in entrada.get("_saberes", [])):

@@ -7,7 +7,7 @@ from posixpath import relpath
 from urllib.parse import quote
 
 from .arquivos import criar_arquivo, json_texto, sha256_arquivo
-from .epub import caminho_registro, chave_portavel, eventos_item, ler_edicao
+from .epub import RevisaoXHTML, caminho_registro, chave_portavel, eventos_item, ler_edicao
 from .registro import indice_unico, lista, texto
 
 
@@ -15,6 +15,7 @@ def descobrir(epub, hash_epub):
     edicao = ler_edicao(epub)
     avisos = [{"codigo": cod, "mensagem": msg} for cod, msg in edicao.avisos]
     paginas, cache = [], {}
+    revisao = RevisaoXHTML()
     toc = defaultdict(list)
     for caminho, fragmento, titulo in edicao.toc:
         toc[caminho].append({"fragmento": fragmento or None, "titulo": titulo or None})
@@ -28,7 +29,7 @@ def descobrir(epub, hash_epub):
             avisos.append({"codigo": "IMPORTACAO_PAGINA_AUSENTE", "caminho": item.caminho,
                            "mensagem": "Página do spine ausente do EPUB."})
         if item.id not in cache:
-            cache[item.id] = eventos_item(epub, item) if existe else ([], [])
+            cache[item.id] = eventos_item(epub, item, revisao=revisao) if existe else ([], [])
         eventos, diagnosticos = cache[item.id]
         for codigo, mensagem in diagnosticos:
             avisos.append({"codigo": codigo, "caminho": item.caminho, "mensagem": mensagem})
@@ -39,8 +40,9 @@ def descobrir(epub, hash_epub):
         paginas.append({
             "id": id_pagina, "caminho": item.caminho, "midia": item.tipo, "linear": pagina.linear,
             "navegacao": navegacao, "existe": existe, "toc": toc[item.caminho], "imagens": imagens,
-            "eventos": [{"id": f"{id_pagina}-e{n}", "tipo": tipo}
-                        for n, (tipo, _) in enumerate(eventos, 1)],
+            "eventos": [{"id": f"{id_pagina}-e{n}", "tipo": tipo,
+                         **({"linhas": valor.count("\n") + 1} if tipo == "texto" and "\n" in valor else {})}
+                        for n, (tipo, valor) in enumerate(eventos, 1)],
         })
         if navegacao:
             continue
@@ -60,6 +62,8 @@ def descobrir(epub, hash_epub):
                 motivos.append("O sumário aponta para um trecho da página.")
             grupos.append({"paginas": [id_pagina], "titulo": entradas_toc[0]["titulo"] if ancora else None,
                            "inicio_no_toc": ancora, "motivos": motivos})
+    avisos.extend({"codigo": codigo, "caminho": pagina, "mensagem": mensagem}
+                  for pagina, codigo, mensagem in revisao.diagnosticos(epub.entradas))
     return {
         "schema": 1, "sha256_epub": hash_epub, "metadados": edicao.metadados,
         "manifesto": [{"id": item.id, "caminho": item.caminho, "midia": item.tipo,
@@ -71,7 +75,7 @@ def descobrir(epub, hash_epub):
     }
 
 
-def confirmar(epub, proposta, confirmacao, *, deduplicar=False):
+def confirmar(epub, proposta, confirmacao, *, deduplicar=False, esqueleto_por_bloco=False):
     if confirmacao.get("sha256_epub") != proposta["sha256_epub"]:
         raise ValueError("A confirmação é de outra edição. Gere uma proposta para o EPUB atual.")
     paginas = {pagina["id"]: pagina for pagina in proposta["spine"]}
@@ -119,8 +123,13 @@ def confirmar(epub, proposta, confirmacao, *, deduplicar=False):
                     ativos.setdefault(destino, origem)
                 imagens.append({"id": imagem["id"], "epub": origem, "markdown": por_origem[origem],
                                 "estado": "pendente", "blocos_traducao": 0})
+        alinhamento = []
+        if esqueleto_por_bloco:
+            eventos = (evento for pid in grupo["paginas"] for evento in paginas[pid]["eventos"])
+            alinhamento = [{"origem": [f"e{n}"], "destino": [f"m{n}"]}
+                           for n, evento in enumerate(eventos, 1) if evento["tipo"] == "texto"]
         unidades.append({"id": id_unidade, "markdown": nome, "paginas_epub": caminhos,
-                         "blocos_iniciais": 0, "imagens": imagens, "alinhamento": []})
+                         "blocos_iniciais": 0, "imagens": imagens, "alinhamento": alinhamento})
     registro = {
         "schema": 2, "sha256_epub": proposta["sha256_epub"], "metadados": proposta["metadados"],
         "sumario": nomes[0], "paginas_de_navegacao": nomes_nav, "unidades": unidades,
@@ -132,16 +141,43 @@ def confirmar(epub, proposta, confirmacao, *, deduplicar=False):
     return registro, ativos
 
 
-def gerar_esqueleto(registro):
+def _esqueleto_unidade(unidade, paginas):
+    pasta = PurePosixPath(unidade["markdown"]).parent.as_posix()
+    imagens = iter(unidade["imagens"])
+    blocos = []
+    for caminho in unidade["paginas_epub"]:
+        pagina = next(paginas, None)
+        if not pagina or pagina["caminho"] != caminho:
+            raise ValueError("As páginas da proposta diferem do inventário.")
+        for evento in pagina["eventos"]:
+            if evento["tipo"] == "imagem":
+                destino = quote(relpath(next(imagens)["markdown"], pasta))
+                blocos.append(f"![]({destino})")
+            elif evento["tipo"] == "separador":
+                blocos.append("***")
+            else:
+                linhas = f" ({evento['linhas']} linhas)" if "linhas" in evento else ""
+                blocos.append(f"<!-- Tradução pendente e{len(blocos)+1}{linhas} -->")
+    if not blocos:
+        blocos.append("<!-- Tradução pendente. Confira a unidade sem blocos reconhecidos. -->")
+    return "\n\n".join(blocos) + "\n"
+
+
+def gerar_esqueleto(registro, proposta_blocos=None):
     pasta_sumario = PurePosixPath(registro["sumario"]).parent.as_posix()
     sumario = ["# Sumário", "", "<!-- Estrutura inicial. Confirme títulos e ordem na edição de trabalho. -->", ""]
     textos = {}
+    if proposta_blocos is not None:
+        navegacao = set(registro["paginas_de_navegacao"])
+        paginas = (p for p in proposta_blocos["spine"] if p["caminho"] not in navegacao)
     for unidade in registro["unidades"]:
         nome = unidade["markdown"]
         destino = quote(relpath(nome, pasta_sumario))
         id_link = " ".join(unidade["id"].split()).replace("\\", "\\\\").replace("[", "\\[").replace("]", "\\]")
         sumario.append(f"- [{id_link}]({destino})")
-        textos[nome] = "<!-- Tradução pendente. Preencha conforme as convenções do projeto. -->\n".encode("utf-8")
+        corpo = (_esqueleto_unidade(unidade, paginas) if proposta_blocos is not None
+                 else "<!-- Tradução pendente. Preencha conforme as convenções do projeto. -->\n")
+        textos[nome] = corpo.encode("utf-8")
     textos[registro["sumario"]] = ("\n".join(sumario) + "\n").encode("utf-8")
     return textos
 
@@ -164,9 +200,10 @@ def conferir_destinos(raiz, saida, registro, imagens):
                 raise ValueError(f"O destino {nome} conflita com um diretório da importação.")
 
 
-def publicar_importacao(epub, raiz, saida, registro, imagens, *, extrair=False, esqueleto=False):
+def publicar_importacao(epub, raiz, saida, registro, imagens, *, extrair=False, esqueleto=False,
+                        proposta_blocos=None):
     conferir_destinos(raiz, saida, registro, imagens)
-    conteudos = gerar_esqueleto(registro) if esqueleto else {}
+    conteudos = gerar_esqueleto(registro, proposta_blocos) if esqueleto or proposta_blocos is not None else {}
     arquivos = [(caminho_registro(raiz, nome), conteudo, None) for nome, conteudo in conteudos.items()]
     if extrair:
         arquivos.extend((caminho_registro(raiz, nome), None, origem) for nome, origem in imagens.items())

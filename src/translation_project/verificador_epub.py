@@ -23,6 +23,7 @@ from .markdown import SEPARADOR, analisar_links, ancoras, blocos_markdown
 
 PALAVRA = re.compile(r"[^\W\d_]+", re.UNICODE)
 CARACTERE_SUSPEITO = re.compile(r'[\ufffd⁇]|\b(?:inserir tradução|trecho pendente)\b', re.I)
+MARCADOR_PENDENTE = re.compile(r"<!--\s*Tradução pendente\b|^\s*\[(?:TODO|TBD)\]\s*$", re.I)
 ESTADOS_IMAGEM = {'sem_texto', 'traduzido', 'parcial', 'ilegivel', 'pendente'}
 IDIOMAS_COM_ESPACOS = set("pt en es fr it de nl sv no da fi pl cs ro hu tr ru uk el ar he id vi".split())
 
@@ -164,6 +165,8 @@ def verificar(epub, inventario, volume):
             achado(codigo, nivel, local, mensagem, unidade=unidade, linha=linha)
 
         for n, linha in enumerate(texto.splitlines(), 1):
+            if unidade is not None and MARCADOR_PENDENTE.search(linha):
+                localizar("TRADUCAO_PENDENTE", "erro", n, "Substitua o marcador pela tradução do bloco.")
             if CARACTERE_SUSPEITO.search(linha):
                 localizar("TEXTO_SUSPEITO", "aviso", n, "Possível caractere corrompido ou trecho pendente.")
         destinos = []
