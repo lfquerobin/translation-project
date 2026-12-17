@@ -6,9 +6,23 @@ Execute os exemplos de PowerShell na raiz de `translation-project` com os [pré-
 
 ## Registro da obra
 
-O exemplo histórico abaixo usa o schema central v1. Novos projetos que adotarem automação podem usar o [schema central v2](../schemas/projeto-v2.schema.json). Re:Zero mantém esquema e verificador próprios. O [adaptador da obra](https://github.com/lfquerobin/rezero-webnovel/blob/main/README.md#integração-central) projeta as evidências em memória. Consulte o [roteiro editorial](fluxo.md) para relacionar passagens e estados.
+Re:Zero mantém esquema e verificador próprios. O [adaptador da obra](https://github.com/lfquerobin/rezero-webnovel/blob/main/README.md#integração-central) projeta as evidências em memória. Consulte o [roteiro editorial](fluxo.md) para relacionar passagens e estados.
 
-Escolha um esquema e documente a versão. Um `projeto.json` inicial pode ser:
+### Contrato de projeto v2
+
+Para um novo projeto estruturado, o [esquema central v2](../schemas/projeto-v2.schema.json) aceita este `projeto.json` mínimo.
+
+```json
+{"schema": 2, "idioma_destino": "pt-BR", "unidades": []}
+```
+
+O esquema permite campos locais inclusive em objetos aninhados. As convenções são opcionais. Em `cabecalhos`, use nomes ou objetos com `nome` e `tipo` opcional (`texto`, `data` ou `link`). Se configurar `falas`, informe `abertura` e `fechamento`. A migração pode preservar `revisoes_legadas`. Um volume pode indicar só o `inventario` para o painel. A validação de entrega com EPUB exige também o caminho `epub`.
+
+Use JSON Schema Draft 2020-12 com verificação de formatos para conferir datas. Para testar o contrato, instale o extra `validacao` e rode `python -B -X utf8 -m unittest discover -s tests -p test_contrato_v2.py -v`. Sem `jsonschema`, a suíte pula esses testes. Use o [verificador](#verificador) para conferir referências, arquivos e vigência das evidências. A avaliação editorial exige leitura.
+
+### Exemplo legado v1
+
+Em obras que ainda usam o esquema v1, o cadastro inicial pode ter esta forma.
 
 ```json
 {
@@ -254,6 +268,14 @@ Nesse exemplo, `e3` e `m2` são ocorrências da mesma imagem. O verificador comp
 Use `--json` para receber códigos estáveis, gravidade, unidade, caminho e linha quando disponível. A execução retorna 0 se os critérios técnicos do modo escolhido forem atendidos, 1 para divergências e 2 para entrada inválida ou ilegível. Em `--estrito`, avisos e pendências também retornam 1. Use `--debug` para ver rastreamento de falhas de leitura.
 
 O verificador limita o ZIP a 10.000 entradas, 32 MiB por entrada e 256 MiB descompactados. Ajuste com `--limite-entradas`, `--limite-bytes-entrada` e `--limite-bytes-total`. A leitura rejeita escapes da raiz, colisões portáveis, links simbólicos no ZIP e declarações XML DOCTYPE. Nenhum arquivo é extraído durante a conferência.
+
+### Leitura de entradas do EPUB em Python
+
+No [módulo de EPUB](../src/translation_project/epub.py), use `with Pacote.abrir(caminho) as pacote:` com um `Path`. Dentro do bloco, `pacote.read(nome)` devolve a entrada inteira em `bytes`, inclusive `b""` para uma entrada vazia. Um nome ausente gera `KeyError`.
+
+A leitura solicita até 64 KiB por vez, respeita o saldo declarado e pede um byte adicional para confirmar o fim. Um fim prematuro ou dados extras visíveis geram `ValueError`. O próprio `zipfile` pode interromper a leitura ou ocultar bytes excedentes ao atingir o tamanho declarado. A entrada inteira fica em memória. O tamanho dos blocos não limita a memória nem o tempo de CPU do descompressor.
+
+Execute os testes de leitura e integração com `python -B -X utf8 -m unittest discover -s tests -p "test_*epub.py"`.
 
 ## Preparação para uma futura exportação
 
