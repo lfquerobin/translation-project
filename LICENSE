@@ -1,0 +1,65 @@
+Projeto de Tradução (translation-project)
+Copyright © 2026 Luiz Henrique Floriano Querobin
+https://github.com/lfquerobin/translation-project
+
+Cada licença se aplica ao respectivo conjunto de arquivos. Ao distribuir o
+projeto completo, observe ambas. Este guia de escopo acompanha os textos
+integrais em LICENSE-CODE e LICENSE-DOCS. Em caso de divergência com o
+resumo, prevalece o texto da licença aplicável.
+
+1. Software e arquivos técnicos
+
+A PolyForm Noncommercial License 1.0.0 cobre o código, os testes, os scripts,
+os esquemas JSON e as configurações do projeto. Isso inclui src/, tests/,
+tools/, schemas/, pyproject.toml, os fluxos de automação e os arquivos de
+configuração, inclusive modelos/projeto/.gitattributes.
+
+Identificador SPDX — PolyForm-Noncommercial-1.0.0
+Texto integral em LICENSE-CODE
+https://polyformproject.org/licenses/noncommercial/1.0.0
+
+Ao distribuir qualquer parte do software, inclua o texto da licença ou
+seu endereço acima e preserve o aviso obrigatório a seguir.
+
+Required Notice: Copyright © 2026 Luiz Henrique Floriano Querobin (https://github.com/lfquerobin/translation-project)
+
+2. Conteúdo editorial
+
+A licença Creative Commons Atribuição-NãoComercial-CompartilhaIgual 4.0
+Internacional cobre README.md, AGENTS.md, os guias em docs/, o índice em
+projetos/, os modelos Markdown em modelos/projeto/ e o modelo de inventário
+em modelos/epub/. Isso inclui as instruções editoriais para agentes.
+
+Identificador SPDX — CC-BY-NC-SA-4.0
+Texto integral em LICENSE-DOCS
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+Ao compartilhar o material, dê crédito ao autor, indique a fonte e a
+licença, mantenha os avisos aplicáveis e identifique as alterações.
+Ao compartilhar uma adaptação, siga a cláusula CompartilhaIgual.
+
+Exemplo de crédito para um modelo adaptado
+
+    Modelo adaptado do Projeto de Tradução, de Luiz Henrique Floriano
+    Querobin (© 2026), https://github.com/lfquerobin/translation-project.
+    CC BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/.
+    Nesta versão, os campos de revisão foram personalizados.
+
+3. Obras e materiais de terceiros
+
+O uso das ferramentas, por si só, não aplica essas licenças às traduções,
+aos glossários ou a outros textos criados pelo usuário. Os trechos dos
+modelos que forem reproduzidos ou adaptados continuam sujeitos à licença
+editorial, nos limites da proteção autoral aplicável.
+
+Estas licenças não concedem direitos sobre obras literárias de terceiros,
+ilustrações, edições, traduções de terceiros ou repositórios externos
+citados no projeto. Materiais com licença própria mantêm seus termos.
+
+4. Uso comercial
+
+Para solicitar autorização para um uso comercial fora das permissões
+acima, abra uma issue com uma descrição geral do uso pretendido, sem
+incluir dados confidenciais. O pedido, por si só, não concede autorização.
+
+https://github.com/lfquerobin/translation-project/issues/new

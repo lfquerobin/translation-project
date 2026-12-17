@@ -64,3 +64,16 @@ traducao sincronizar --projeto "../Minha obra" --conferir
 ```
 
 Consulte os guias de [criação de projeto](docs/criar-projeto.md), [importação de EPUB](docs/traduzir-epub.md) e [registro, migração e verificação](docs/registro-e-verificador.md).
+
+## Licenças
+
+O projeto é público e permite uso não comercial. Cada licença cobre uma parte do repositório.
+
+| Material | Licença |
+| --- | --- |
+| Código, testes, ferramentas, esquemas e configurações | [PolyForm Noncommercial 1.0.0](LICENSE-CODE) |
+| Guia editorial, instruções para agentes, documentação e modelos de conteúdo | [CC BY-NC-SA 4.0](LICENSE-DOCS) · [Resumo em português](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br) |
+
+Usar a ferramenta não altera, por si só, a licença da sua tradução. Se compartilhar um modelo adaptado, confira o [exemplo de atribuição e o escopo das licenças](LICENSE). Os direitos sobre as obras de origem permanecem com os respectivos titulares.
+
+Para usos comerciais fora dessas permissões, [solicite autorização ao autor](https://github.com/lfquerobin/translation-project/issues/new) sem expor informações confidenciais.
