@@ -58,7 +58,7 @@ Trate cada capítulo como uma unidade de tradução e aprovação. Em obras sem 
 
 Desde a primeira redação editorial, trabalhe cada unidade para entrega em versão final, com atenção à precisão do sentido, à voz, ao ritmo e à naturalidade. Reserve a indicação de versão final para a unidade que concluiu todas as etapas pela edição de trabalho. Registre separadamente o alcance do cotejo com o original.
 
-As dez passagens organizam a leitura. Ajuste a conferência à [forma literária do trecho](docs/melhorias-editoriais.md), inclusive em poemas, cartas ou canções dentro de um capítulo. Registre os resultados nas etapas existentes, sem criar dez aprovações.
+As dez passagens organizam a leitura. Escolha pela cena o [teste de forma e gênero](docs/melhorias-editoriais.md). Releia a passagem em que o efeito se decide. Se a emenda o apagou, recupere a leitura anterior que a fonte sustenta. Registre os resultados nas etapas existentes, sem criar dez aprovações.
 
 1. **Preparação.** Delimite unidade, edição, fontes, cena anterior, decisões e pendências conforme [Preparar a tradução](#preparar-a-tradução).
 2. **Leitura integral.** Leia a fonte de partida inteira. Identifique efeitos que dependem da cena completa. Em revisão, leia também o português vigente. Na retradução independente, só abra a versão anterior depois de preservar a nova.
