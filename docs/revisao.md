@@ -59,3 +59,9 @@ Use `python tools/produtividade.py sessoes.json` para resumir por capítulo e m�
 Compare `direta`, `completa`, `seletiva`, `dirigida` e `especialistas` com o mesmo texto, critério de aprovação e verificações finais. Mude só o fluxo. Registre sessões sem sobreposição. Conte palavras do texto de chegada uma vez por método e credite apenas as aprovadas. Separe emendas aceitas, rejeitadas e danos introduzidos. Uma sugestão ainda não verificada fica fora das contagens.
 
 Só informe medições observadas de `segundos`, `segundos_humanos`, `tokens` e `custo`. Declare uma única moeda para custos. Campo ausente indica dado indisponível. Se uma sessão parar, marque `interrompida` e retome com novo ID, sem recontar trabalho. Só compare índices por mil palavras aprovadas com medições completas e sessões concluídas. Sem aprovadas, não há taxa. Se medir atrapalhar a leitura, dispense o registro.
+
+## Comparação e intercâmbio
+
+Use a [comparação local](comparar-cena.md) depois de fixar a redação independente ou faça a mesma leitura com os blocos lado a lado em texto. Reabra a fonte antes de renovar o cotejo. O comando `verificar` emite o aviso `FONTE_AUSENTE` se um arquivo de fonte cadastrado não estiver na pasta esperada. Uma referência bibliográfica sem caminho local não comprova acesso.
+
+Ao receber memória TMX, terminologia TBX ou segmentos XLIFF, preserve o material original e confronte uma cópia com os registros em Markdown e JSON. Verifique edição, idiomas, direção, identificadores, ordem, espaços, marcas internas e lacunas. Recuse a importação se houver perda, estrutura desconhecida ou contexto posterior ao limite de leitura. Trate correspondências como propostas individuais e preserve o histórico. O painel não importa XML.

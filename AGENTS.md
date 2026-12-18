@@ -51,6 +51,7 @@ Leia o guia central e o `AGENTS.md` da obra. Use as convenções locais para edi
 | Traduzir ou revisar | Unidade, `LINKS.md`, glossário, vozes e contexto autorizado. Respeite a ordem de acesso às fontes e pendências. |
 | Preparar volume EPUB | [Guia de EPUB](docs/traduzir-epub.md), inventário e convenções de imagens. |
 | Dividir a revisão de um capítulo | [Revisão individual ou em equipe](docs/revisao.md#revisão-individual-ou-em-equipe). Fixe a redação antes dos pareceres. Uma pessoa integra e relê. |
+| Comparar uma cena após a redação independente | [Painel local opcional](docs/comparar-cena.md). Use apenas blocos liberados. Confira cada emenda contra a fonte e releia sem filtros. |
 | Priorizar achados ou medir trabalho | [Fila e produtividade](docs/revisao.md). Após a redação independente, confira primeiro os bloqueios e depois releia a unidade inteira. |
 | Isolar pistas por tarefa | [Contexto](docs/contexto.md). Separe o que ocorreu do que cada personagem já sabe. Na sessão restrita, use só o recorte autorizado e sinalize lacunas. |
 | Migrar, validar, gerar vistas ou buscar memória | [Guia de registro e verificador](docs/registro-e-verificador.md) e registros canônicos da obra. |

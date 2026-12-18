@@ -13,6 +13,7 @@ Guia para traduzir literatura de qualquer idioma para o português. O padrão é
 ## Referências
 
 - [Guia editorial](AGENTS.md)
+- [Comparar uma cena e avaliar sugestões em painel local](docs/comparar-cena.md)
 - [Roteiro para traduzir, revisar e retomar](docs/fluxo.md)
 - [Revisão por forma literária e exemplos de ambiguidades](docs/melhorias-editoriais.md)
 - [Consulta por cena, ciclo e ponto de vista](docs/contexto.md#consulta-por-cena)

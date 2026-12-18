@@ -136,6 +136,7 @@ def verificar_projeto(dados, raiz, *, unidade=None, volume=None, conferir_vistas
         validar_vozes(vozes, dados)
     for item in dados.get("ocorrencias", []):
         ocorrencias.setdefault(item["unidade"], []).append(item)
+    fontes = {u["id"]: u["fontes"] for u in dados["unidades"]}
     tipos = {u["id"]: u.get("tipo") for u in dados["unidades"]}
     for item in status["unidades"]:
         if volume is not None and item["volume"] != volume:
@@ -144,6 +145,11 @@ def verificar_projeto(dados, raiz, *, unidade=None, volume=None, conferir_vistas
 
         def reportar(codigo, gravidade, mensagem, linha=None, *, nome=nome, id_unidade=id_unidade):
             achados.append(Achado(codigo, gravidade, nome, mensagem, id_unidade, linha))
+
+        for papel in ("original", "intermediaria"):
+            fonte = (fontes[id_unidade].get(papel) or {}).get("arquivo")
+            if fonte and not caminho_registro(raiz, fonte).is_file():
+                reportar("FONTE_AUSENTE", "aviso", f"Fonte local ausente ({papel}).")
 
         caminho = caminho_registro(raiz, nome)
         if not caminho.is_file():

@@ -48,6 +48,21 @@ def projeto_revisado(pasta):
 
 
 class RegistroTest(unittest.TestCase):
+    def test_retomada_avisa_fonte_local_ausente(self):
+        from src.translation_project.validacao import verificar_projeto
+        dados, _, _ = projeto_revisado(self.raiz)
+        dados["unidades"][0]["fontes"]["original"] = {"arquivo": "ausente.txt"}
+        antes = deepcopy(dados)
+
+        def avisos():
+            _, itens = verificar_projeto(dados, self.raiz, unidade="C01")
+            return [a.gravidade for a in itens if a.codigo == "FONTE_AUSENTE"]
+
+        self.assertEqual(avisos(), ["aviso"])
+        (self.raiz / "ausente.txt").write_text("Fonte", encoding="utf8")
+        self.assertEqual(avisos(), [])
+        self.assertEqual(dados, antes)
+
     def test_cadeia_de_retomadas(self):
         raiz = self.raiz
         dados, _, _ = projeto_revisado(raiz)
