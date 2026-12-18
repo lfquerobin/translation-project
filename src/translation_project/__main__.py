@@ -79,6 +79,15 @@ def _copia(args):
     return 0
 
 
+def _documento(args):
+    from .documentos import extrair
+    import json
+
+    dados = extrair(args.arquivo)
+    print(json.dumps(dados, ensure_ascii=True, indent=2))
+    return 0
+
+
 def _importar(args):
     if args.aplicar and not args.saida:
         raise ValueError("--aplicar exige --saida.")
@@ -276,6 +285,9 @@ def main(argv=None):
         _projeto(comando)
         _escrita_opcional(comando)
         comando.set_defaults(executar=_copia)
+    documento = comandos.add_parser("documento", help="lê os segmentos da fonte em JSON")
+    documento.add_argument("arquivo", type=Path)
+    documento.set_defaults(executar=_documento)
     importar = comandos.add_parser("importar", help="propõe ou prepara uma edição EPUB")
     _argumentos_importar(importar, projeto_obrigatorio=True)
     inventario = comandos.add_parser("inventario", help="trabalha com inventários EPUB")

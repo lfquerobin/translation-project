@@ -17,6 +17,8 @@ Para um trecho avulso, aplique as passagens pertinentes ao texto fornecido e ent
 
 Use `Referências/` conforme houver material auxiliar local. Para automatizar o acompanhamento, consulte o [guia de registro e verificador](docs/registro-e-verificador.md).
 
+Para fontes em TXT, Markdown, HTML, XHTML, DOCX, ODT, PPTX, PDF, EPUB, SRT ou VTT, consulte a [leitura de documentos](docs/documentos.md). Reúna os fragmentos de formatação antes da leitura e confira no arquivo original o que ficou fora da extração.
+
 Para obras em EPUB com entrega em Markdown, siga o [guia de preparação do volume e preservação das ilustrações](docs/traduzir-epub.md).
 
 ## Preparar a tradução

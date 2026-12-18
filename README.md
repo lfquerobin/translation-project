@@ -8,6 +8,7 @@ Guia para traduzir literatura de qualquer idioma para o português. O padrão é
 - [Consulta por cena, ciclo e ponto de vista](docs/contexto.md#consulta-por-cena)
 - [Teste de tradução antes e depois de cada alteração](docs/regressao-rezero.md)
 - [Como criar um projeto e preencher os arquivos](docs/criar-projeto.md)
+- [Como ler documentos, páginas, apresentações, livros e legendas](docs/documentos.md)
 - [Como traduzir um EPUB para Markdown](docs/traduzir-epub.md)
 - [Inventário e verificação de EPUB](docs/registro-e-verificador.md#verificador-de-epub-e-markdown)
 - [Modelos iniciais copiáveis](modelos/projeto/)
