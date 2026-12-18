@@ -43,7 +43,11 @@ Priorize omissões e erros de sentido antes de ajustar voz, ritmo e apresentaç�
 
 **Localize a virada.** Leia até a pausa e separe o que a fala diz do que ela permite adivinhar. Em “Trouxe o anel?” e “O de cebola?”, trocar “anel” por “aliança” torna a resposta difícil de explicar. Conserve a pista. Se uma rima exigir a troca de ação, tente uma semelhança sonora menor e confira o que a personagem ouviu. Se alguém contesta um vocativo repetindo a palavra, ouça a repetição antes de interpretar a relação. A graça pode depender de um título usado fora de hora. Em “Às ordens, capitã!” e “Ainda nem me promoveram”, “futura capitã” já incorpora a correção. Se a fonte nomeia o cargo desde o início, mantenha-o. Confira a pausa e o lugar da palavra decisiva no diálogo salvo.
 
+**De uma unidade a outra.** Procure o termo com as palavras que o acompanham. “De lume” não decide o gênero. “Do lume” já oferece uma pista. Se o uso oscilar, compare a edição, o sentido e quem fala. Sem precedente disponível, mantenha a escolha provisória no trecho e registre a dúvida quando houver ficha. Depois do cotejo, procure também as contrações e flexões da forma descartada.
+
 ## Pistas e retomadas
+
+**Volta à cena.** Leia em sequência o verbo que abre a lembrança, o último verbo dela e a primeira ação de volta à cena. Em “A porta range. Na infância, rangia assim. Corro”, trocar “corro” por “corri” leva a corrida para o passado. Se a narração de fato continuar no passado, conserve esse tempo. Confira o ritmo da passagem inteira depois da correção.
 
 Quando uma escolha depender de uma retomada, registre na decisão ou pendência da primeira cena o trecho, as leituras possíveis ali e o que conferir depois. Guarde a explicação na unidade em que a obra a revela. Em [*A Single Turn*](melhorias-editoriais.md#quando-uma-palavra-antecipa-a-piada), por exemplo, a ficha da parte II pode perguntar se a tarifa conta atrações ou pessoas. O desafio da irmã fica na ficha da parte III.
 
