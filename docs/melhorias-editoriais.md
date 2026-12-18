@@ -10,7 +10,19 @@ Nas [dez passagens](../AGENTS.md#traduzir-e-aprovar-por-capítulo), escolha os t
 | Ensaio e memórias | Acompanhe o argumento, as citações, a ironia e o grau de certeza. Distinga a crença da época do que o narrador soube depois. |
 | Carta e diário | Preserve datas, formas de tratamento, lacunas e mudanças de intimidade com o destinatário. |
 
-Em diálogos multilíngues, confira quem entende cada fala. Se uma personagem passar a falar português no original, preserve a mudança de idioma de forma consistente, sem inventar outra língua.
+Em diálogos multilíngues, confira quem entende cada fala. Se uma personagem passar a falar português no original, preserve a mudança de idioma de forma consistente, sem inventar outra língua. Confira a ordem dos nomes, a transliteração adotada na edição e a função de leituras auxiliares ou mudanças de escrita. Inspecione o texto renderizado quando a disposição gráfica afetar a leitura.
+
+## Quando uma condição vira promessa
+
+Em “Só volto se você pedir”, o pedido é necessário. “Se você pedir, eu volto” já soa como uma promessa. Teste a réplica “Então estou pedindo”. A personagem ainda pode hesitar sem voltar atrás na palavra dada? Se o original deixa essa saída, mantenha-a no português.
+
+Na releitura sem a fonte, experimente a condição antes e depois da oração principal. Em “Eu teria ficado, se você tivesse pedido”, a pausa pode transformar o fim da frase numa cobrança. Confira se a mudança de ordem preserva a ênfase, o momento do pedido e a voz de quem fala. Não troque uma hipótese por um fato ao simplificar o período.
+
+## Quando o tratamento muda
+
+Uma filha que chama a mãe de “diretora” na reunião e de “mãe” em casa pode estar guardando distância diante dos colegas. Se o tratamento formal reaparecer em casa, confira a cena antes de uniformizar as três falas. O que muda na relação quando a filha usa o título sem plateia?
+
+Compare a fala com a resposta. Se o original marcar a distância pela forma verbal ou por um honorífico, experimente o tratamento, a escolha do verbo e o ritmo em português. Preserve a mudança sem atribuir à personagem a fala típica de uma região por simples analogia.
 
 ## Quando uma palavra antecipa a piada
 

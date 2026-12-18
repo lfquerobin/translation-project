@@ -24,8 +24,8 @@ class RegressaoTest(unittest.TestCase):
             for idioma in ("j", "e"):
                 (self.fontes / f"{n}{idioma}").write_text("Início.\n※　※\nFim.", "utf8")
 
-    def rodada(self):
-        preparar(self.fontes, self.versoes, self.saida)
+    def rodada(self, extras=()):
+        preparar(self.fontes, self.versoes, self.saida, extras=extras)
         for n, cap in ler(self.saida / "controle.json")["capitulos"].items():
             for i in (1, 2):
                 prefixo = self.saida / n / f"juri{i}"
@@ -37,6 +37,29 @@ class RegressaoTest(unittest.TestCase):
                         notas[letra][0] = 10
                 prefixo.with_suffix(".json").write_text(json.dumps(notas), "utf8")
                 prefixo.with_suffix(".md").write_text("Parecer de teste.", "utf8")
+
+    def test_amostra_ampliada_tem_o_mesmo_peso_e_nao_perde_capitulos(self):
+        for n in ("22", "23", "27", "29"):
+            for idioma in ("j", "e"):
+                (self.fontes / f"{n}{idioma}").write_text("Uma cena.", "utf8")
+            for nome, pasta in self.versoes:
+                (pasta / f"{n}.md").write_text(f"{nome} {n}", "utf8")
+        self.rodada(["29", "22", "27", "23"])
+        r = apurar(self.saida)["depois"]
+        self.assertEqual(list(r["capitulos"]), ["18", "22", "23", "27", "29", "47"])
+        self.assertEqual(r["media"], 8.041667)
+        arquivo = self.saida / "controle.json"
+        dados = ler(arquivo)
+        del dados["capitulos"]["29"]
+        arquivo.write_text(json.dumps(dados), "utf8")
+        with self.assertRaisesRegex(ValueError, "Protocolo"):
+            apurar(self.saida)
+
+    def test_extras_invalidos_ou_sem_fonte_nao_criam_copias(self):
+        for extras in (["18"], ["22", "22"], ["../"], ["00"], ["2"], [23], ["22"]):
+            with self.subTest(extras=extras), self.assertRaises((ValueError, FileNotFoundError)):
+                preparar(self.fontes, self.versoes, self.saida, extras=extras)
+            self.assertFalse(self.saida.exists())
 
     def test_apuracao_por_letra_peso_capitulo_e_leitor(self):
         self.rodada()

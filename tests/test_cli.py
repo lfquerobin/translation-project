@@ -107,6 +107,16 @@ class CliTest(unittest.TestCase):
         volume["conjunto"] = {"estado": "concluida", "hash": estado["hash_conjunto"],
                               "data": "2026-11-24", "evidencias": ["Conferência sintética."]}
         self.salvar_registro(dados)
+        entrega = json.loads(self.comando("validar-entrega", "--volume", "V01", "--json", codigo=1).stdout)
+        self.assertEqual(entrega["status"]["revisadas"], 1)
+        self.assertEqual([d["codigo"] for d in entrega["diagnosticos"]], ["EVIDENCIA_INSUFICIENTE"] * 3)
+        historico = dados["unidades"][0]["historico"]
+        historico[1]["evidencias"] = ["Tudo certo."]
+        historico[2]["evidencias"] = ["Arquivo reaberto com a frase completa."]
+        self.salvar_registro(dados)
+        self.assertIn("naturalidade.", self.comando("validar-entrega", "--volume", "V01", codigo=1).stdout)
+        historico[1]["evidencias"] = ["A frase se sustenta sem contexto anterior."]
+        self.salvar_registro(dados)
         self.comando("validar-entrega", "--volume", "V01")
         dados["unidades"][0]["notas"]["hash_texto"] = None
         volume["conjunto"]["hash"] = calcular_status(dados, self.raiz)["volumes"][0]["hash_conjunto"]

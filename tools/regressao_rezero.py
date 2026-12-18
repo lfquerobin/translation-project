@@ -43,11 +43,21 @@ def resumo(linhas):
                 falas=sum(bool(re.match(r"^.{1,45}?: \[", s)) for s in linhas))
 
 
-def acervo(obra):
+def selecionar(extras):
+    """Mantém o par permanente e admite capítulos adicionais do mesmo arco."""
+    exigir(isinstance(extras, (list, tuple)) and
+           all(isinstance(n, str) and re.fullmatch(r"[0-9]{2}", n) and n != "00"
+               for n in extras), "Use dois dígitos por capítulo extra, de 01 a 99.")
+    todos = (*CAPITULOS, *extras)
+    exigir(len(todos) == len(set(todos)), "Capítulo repetido ou já obrigatório.")
+    return tuple(sorted(todos))
+
+
+def acervo(obra, capitulos=CAPITULOS):
     registro = ler(obra / "projeto.json")
     caminhos = {c["id"]: c["arquivo"] for c in registro["capitulos"]}
     resultado = {}
-    for n in CAPITULOS:
+    for n in capitulos:
         arquivo = (obra / caminhos["A02-C" + n]).resolve()
         exigir(arquivo.is_relative_to(obra.resolve()), "Caminho fora da obra.")
         linhas = blocos(arquivo)
@@ -58,8 +68,9 @@ def acervo(obra):
     return resultado
 
 
-def preparar(fontes, versoes, destino, obra=None):
-    """Espera 18j, 18e, 47j e 47e. Cada pasta avaliada contém 18.md e 47.md."""
+def preparar(fontes, versoes, destino, obra=None, extras=()):
+    """Espera Nj e Ne nas fontes e N.md por versão, incluindo 18 e 47."""
+    capitulos = selecionar(extras)
     exigir(2 <= len(versoes) <= 5 and len(dict(versoes)) == len(versoes), "Use de duas a cinco versões distintas.")
     pastas = {nome: Path(pasta).resolve() for nome, pasta in versoes}
     exigir("acervo" not in pastas and len(set(pastas.values())) == len(pastas), "Nome reservado ou pasta repetida.")
@@ -67,9 +78,11 @@ def preparar(fontes, versoes, destino, obra=None):
     exigir(not any(destino.resolve().is_relative_to(p.resolve()) for p in entradas),
            "Salve a rodada fora da obra, das fontes e das versões.")
     controle = {"pesos": PESOS, "capitulos": {}}
+    if extras:
+        controle["extras"] = sorted(extras)
     textos = {}
-    referencia = acervo(obra) if obra else {}
-    for n in CAPITULOS:
+    referencia = acervo(obra, capitulos) if obra else {}
+    for n in capitulos:
         originais = {lang: blocos(fontes / (n + lang)) for lang in ("j", "e")}
         candidatas = {nome: blocos(pasta / (n + ".md")) for nome, pasta in pastas.items()}
         for nome, linhas in candidatas.items():
@@ -97,9 +110,10 @@ def preparar(fontes, versoes, destino, obra=None):
 
 def apurar(rodada):
     controle = ler(rodada / "controle.json")
-    exigir(controle["pesos"] == PESOS and set(controle["capitulos"]) == set(CAPITULOS), "Protocolo incompatível.")
+    capitulos = selecionar(controle.get("extras", []))
+    exigir(controle["pesos"] == PESOS and set(controle["capitulos"]) == set(capitulos), "Protocolo incompatível.")
     notas = {}
-    for n in CAPITULOS:
+    for n in capitulos:
         pasta = rodada / n
         cap = controle["capitulos"][n]
         chave = cap["chave"]
@@ -127,7 +141,7 @@ def apurar(rodada):
 
     resultados = {}
     for nome, caps in sorted(notas.items()):
-        exigir(set(caps) == set(CAPITULOS), f"Versão incompleta {nome}")
+        exigir(set(caps) == set(capitulos), f"Versão incompleta {nome}")
         linhas = [linha for par in caps.values() for linha in par]
         resultados[nome] = dict(
             media=round(mean(map(ponderada, linhas)), 6),
@@ -144,13 +158,15 @@ def main():
     criar.add_argument("--fontes", type=Path, required=True)
     criar.add_argument("--versao", action="append", nargs=2, required=True, metavar=("NOME", "PASTA"))
     criar.add_argument("--acervo", type=Path, help="raiz opcional da obra para incluir o texto existente")
+    criar.add_argument("--extra", action="append", default=[], metavar="NN",
+                       help="capítulo adicional do arco 2, repetível. 18 e 47 são obrigatórios")
     criar.add_argument("--saida", type=Path, required=True, help="nova pasta local fora dos repositórios")
     calcular = modos.add_parser("apurar")
     calcular.add_argument("rodada", type=Path)
     args = parser.parse_args()
     try:
         if args.acao == "preparar":
-            preparar(args.fontes, args.versao, args.saida, args.acervo)
+            preparar(args.fontes, args.versao, args.saida, args.acervo, args.extra)
             print("Cópias preparadas. Entregue somente a subpasta do capítulo a cada leitor.")
         else:
             print(json.dumps(apurar(args.rodada), ensure_ascii=False, indent=2))

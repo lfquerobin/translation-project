@@ -9,6 +9,7 @@ from .editorial import abrir_editorial, ocorrencias_glossario, validar_vozes
 from .epub import Pacote, caminho_local, caminho_registro
 from .markdown import analisar_links, ancoras, visivel
 from .registro import calcular_status, lista, objeto, texto, validar_data
+from .roteiro import lacunas
 from .verificador_epub import Achado, verificar
 from .vistas import gerar_vistas, inspecionar_vistas
 
@@ -185,6 +186,13 @@ def verificar_projeto(dados, raiz, *, unidade=None, volume=None, conferir_vistas
 def validar_entrega(dados, raiz, volume):
     status, achados = verificar_projeto(dados, raiz, volume=volume)
     item = next(v for v in status["volumes"] if v["id"] == volume)
+    unidades = {u["id"]: u for u in dados["unidades"]}
+    for estado in status["unidades"]:
+        if estado["volume"] != volume:
+            continue
+        for etapa in lacunas(unidades[estado["id"]], estado):
+            achados.append(Achado("EVIDENCIA_INSUFICIENTE", "erro", estado["arquivo"],
+                                  f"{etapa}. Registre evidência específica da etapa.", estado["id"]))
     if item["estado"] != "revisado_edicao_trabalho":
         achados.append(Achado("VOLUME_PENDENTE", "erro", volume, "A revisão de todas as unidades e do conjunto está pendente."))
     volume_registro = next(v for v in dados["volumes"] if v["id"] == volume)

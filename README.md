@@ -1,6 +1,6 @@
 # Tradução literária para o português
 
-Guia para criar e manter projetos de tradução literária para o português brasileiro. Cada obra ou versão em trabalho tem seu próprio repositório, com os textos, as fontes, o glossário e o registro das revisões.
+Guia para traduzir literatura de qualquer idioma para o português. O padrão é o português brasileiro. Respeite a variedade escolhida para a obra. Cada obra ou versão em trabalho tem seu próprio repositório, com os textos, as fontes, o glossário e o registro das revisões.
 
 - [Guia editorial](AGENTS.md)
 - [Roteiro para traduzir, revisar e retomar](docs/fluxo.md)
@@ -19,7 +19,7 @@ O guia reúne práticas adotadas no trabalho com *Re:Zero*. As convenções de u
 
 ## Escolha a tarefa
 
-- **Traduzir** uma obra ou um trecho de qualquer idioma que seja possível ler com segurança para o português brasileiro.
+- **Traduzir** uma obra ou um trecho a partir de uma fonte que seja possível ler com segurança.
 - **Revisar** uma tradução, localizando no original a evidência de cada correção.
 - **Retraduzir** de modo independente, preservando a redação antes de compará-la à anterior.
 

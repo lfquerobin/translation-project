@@ -18,6 +18,8 @@ Exemplo na raiz da biblioteca, com a obra ao lado e as redações em uma pasta l
 python -B -X utf8 tools/regressao_rezero.py preparar --fontes "../rezero-webnovel/.traducao" --versao antes "../rodada/antes" --versao depois "../rodada/depois" --acervo "../rezero-webnovel" --saida "../rodada/leituras"
 ```
 
+Para ampliar a amostra sem substituir o 18 e o 47, acrescente `--extra 22 --extra 23 --extra 27 --extra 29` ao comando de preparação. Para cada número NN do arco 2, forneça NNj e NNe nas fontes e NN.md em cada versão. Escolha a amostra antes da redação, siga a ordem narrativa e consulte apenas o contexto anterior a cada alvo. A apuração lê a seleção do controle. Sem opções adicionais, o formato anterior permanece válido. Compare também o par permanente separadamente quando a rodada anterior tiver apenas dois capítulos.
+
 O utilitário verifica blocos e posições dos separadores, normaliza espaços nas extremidades e retira linhas vazias. Sorteia letras por capítulo e registra hashes SHA-256 das cópias de leitura em `controle.json`. Se a edição mudar de estrutura, investigue a divergência antes de adaptar o teste. Nunca preencha lacunas com linhas fictícias.
 
 Entregue a cada leitor somente as fontes e as versões por letra de sua subpasta. Oculte a chave, as fichas e os demais pareceres. Use dois leitores independentes por capítulo, um em ordem alfabética e o outro em ordem inversa. Leiam todos os textos. O japonês tem precedência sobre a intermediária. Aceitem empates. Descrevam diferenças de sentido separadamente de preferências de estilo.

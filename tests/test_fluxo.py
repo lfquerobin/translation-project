@@ -52,6 +52,8 @@ class FluxoTest(unittest.TestCase):
             caminho_inventario = gravar("inventario.json", inventario)
             revisado, texto, _ = projeto_revisado(raiz)
             unidade = revisado["unidades"][0]
+            unidade["historico"][1]["evidencias"] = ["Frase lida em português sem a fonte."]
+            unidade["historico"][2]["evidencias"] = ["Bloco único conferido ao reabrir o arquivo."]
             unidade["volume"] = "V01"
             revisado["versao"] = "E1"
             revisado["volumes"] = [{"id": "V01", "epub": epub.name, "inventario": caminho_inventario.name,

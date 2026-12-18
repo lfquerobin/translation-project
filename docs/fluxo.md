@@ -23,7 +23,7 @@ Priorize omissões e erros de sentido antes de ajustar voz, ritmo e apresentaç�
 
 Quando uma escolha depender de uma retomada, registre na decisão ou pendência da primeira cena o trecho, as leituras possíveis ali e o que conferir depois. Guarde a explicação na unidade em que a obra a revela. Em [*A Single Turn*](melhorias-editoriais.md#quando-uma-palavra-antecipa-a-piada), por exemplo, a ficha da parte II pode perguntar se a tarifa conta atrações ou pessoas. O desafio da irmã fica na ficha da parte III.
 
-Ao chegar à retomada, releia a primeira ocorrência e as variações na ordem narrativa. Se alterar a primeira ocorrência, releia-a isoladamente. Registre na etapa afetada os trechos reconferidos e eventuais perdas. Se a ambiguidade for intencional, pode encerrar a dúvida editorial ao confirmar que a tradução preserva as leituras sustentadas pela fonte.
+Ao chegar à retomada, releia a primeira ocorrência e as variações na ordem narrativa. Confira o que se repete e o que muda com a voz, a relação ou o ciclo. A personagem se lembra da cena anterior ou só o leitor reconhece o eco? Se alterar a primeira ocorrência, releia-a isoladamente e depois com a revelação. Verifique se a primeira leitura ainda surge naturalmente e se a pista permite a segunda. Registre na etapa afetada os trechos reconferidos e eventuais perdas. Se a ambiguidade for intencional, pode encerrar a dúvida editorial ao confirmar que a tradução preserva as leituras sustentadas pela fonte.
 
 ## Registro e retomada
 

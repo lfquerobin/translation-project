@@ -1,0 +1,438 @@
+{
+  "projeto": {
+    "schema": 2,
+    "idioma_destino": "pt-BR",
+    "unidades": [
+      {
+        "id": "U",
+        "ordem": 1,
+        "arquivo": "texto.md",
+        "tipo": "narrativa",
+        "volume": "V",
+        "edicao_trabalho": "original",
+        "fontes": {
+          "original": {
+            "arquivo": "original.txt",
+            "edicao": "E1",
+            "idioma": "es"
+          },
+          "intermediaria": {
+            "arquivo": "ponte.txt",
+            "edicao": "E1",
+            "idioma": "en"
+          }
+        },
+        "cobertura": {
+          "estado": "integral",
+          "hash_texto": "8eff0ff5caad3bd954cc5caff7fd02ba35d9d1a9bb981449d2d07f9e9f0b64f9"
+        },
+        "historico": [
+          {
+            "id": "O",
+            "etapa": "fidelidade_original",
+            "estado": "concluida",
+            "data": "2026-12-01",
+            "escopo": "integral",
+            "fonte": {
+              "papel": "original",
+              "referencia": "original.txt",
+              "edicao": "E1",
+              "hash": "75ad148e0785cf8e8fe114f9a13e418279c1f7b1678ef5d8ebb477bc65ab9157"
+            },
+            "hash_texto": "8eff0ff5caad3bd954cc5caff7fd02ba35d9d1a9bb981449d2d07f9e9f0b64f9",
+            "evidencias": [
+              "Só preserva a restrição de solo."
+            ]
+          },
+          {
+            "id": "I",
+            "etapa": "fidelidade_intermediaria",
+            "estado": "concluida",
+            "data": "2026-12-01",
+            "escopo": "integral",
+            "fonte": {
+              "papel": "intermediaria",
+              "referencia": "ponte.txt",
+              "edicao": "E1",
+              "hash": "f7aef04871833371dd64389001570b9b45c8f508b9a0799aaa1db9fa465cb6fc"
+            },
+            "hash_texto": "8eff0ff5caad3bd954cc5caff7fd02ba35d9d1a9bb981449d2d07f9e9f0b64f9",
+            "evidencias": [
+              "Only mantém a condição."
+            ]
+          },
+          {
+            "id": "F",
+            "etapa": "falantes",
+            "estado": "concluida",
+            "data": "2026-12-01",
+            "escopo": "integral",
+            "fonte": {
+              "papel": "original",
+              "referencia": "original.txt",
+              "edicao": "E1",
+              "hash": "75ad148e0785cf8e8fe114f9a13e418279c1f7b1678ef5d8ebb477bc65ab9157"
+            },
+            "hash_texto": "8eff0ff5caad3bd954cc5caff7fd02ba35d9d1a9bb981449d2d07f9e9f0b64f9",
+            "evidencias": [
+              "Uma voz sem identificação."
+            ]
+          },
+          {
+            "id": "N",
+            "etapa": "naturalidade",
+            "estado": "concluida",
+            "data": "2026-12-01",
+            "escopo": "integral",
+            "fonte": {
+              "papel": "original",
+              "referencia": "original.txt",
+              "edicao": "E1",
+              "hash": "75ad148e0785cf8e8fe114f9a13e418279c1f7b1678ef5d8ebb477bc65ab9157"
+            },
+            "hash_texto": "8eff0ff5caad3bd954cc5caff7fd02ba35d9d1a9bb981449d2d07f9e9f0b64f9",
+            "evidencias": [
+              "Ordem da condição testada no diálogo."
+            ]
+          },
+          {
+            "id": "A",
+            "etapa": "formato",
+            "estado": "concluida",
+            "data": "2026-12-01",
+            "escopo": "integral",
+            "fonte": {
+              "papel": "original",
+              "referencia": "original.txt",
+              "edicao": "E1",
+              "hash": "75ad148e0785cf8e8fe114f9a13e418279c1f7b1678ef5d8ebb477bc65ab9157"
+            },
+            "hash_texto": "8eff0ff5caad3bd954cc5caff7fd02ba35d9d1a9bb981449d2d07f9e9f0b64f9",
+            "evidencias": [
+              "Travessão preservado ao reabrir o arquivo."
+            ],
+            "arquivo_conferido": "texto.md"
+          },
+          {
+            "id": "O2",
+            "etapa": "fidelidade_original",
+            "estado": "concluida",
+            "data": "2026-12-01",
+            "escopo": "integral",
+            "fonte": {
+              "papel": "original",
+              "referencia": "original.txt",
+              "edicao": "E1",
+              "hash": "75ad148e0785cf8e8fe114f9a13e418279c1f7b1678ef5d8ebb477bc65ab9157"
+            },
+            "hash_texto": "8eff0ff5caad3bd954cc5caff7fd02ba35d9d1a9bb981449d2d07f9e9f0b64f9",
+            "evidencias": [
+              "A condição não equivale a uma promessa."
+            ]
+          }
+        ],
+        "imagens": {
+          "estado": "inaplicavel",
+          "hash_texto": "8eff0ff5caad3bd954cc5caff7fd02ba35d9d1a9bb981449d2d07f9e9f0b64f9",
+          "motivo": "Não há ilustrações."
+        },
+        "notas": {
+          "estado": "inaplicavel",
+          "hash_texto": "8eff0ff5caad3bd954cc5caff7fd02ba35d9d1a9bb981449d2d07f9e9f0b64f9",
+          "motivo": "Não há notas."
+        }
+      }
+    ],
+    "volumes": [
+      {
+        "id": "V",
+        "arquivos_conjunto": [
+          "sumario.md"
+        ],
+        "conjunto": {
+          "estado": "concluida",
+          "data": "2026-12-01",
+          "hash": "6fca3725dc008bf31f40b83863365de84300d7489b528f6458ab26bfee6a4520",
+          "evidencias": [
+            "Conferi sumário e unidade."
+          ]
+        }
+      }
+    ],
+    "ocorrencias": [
+      {
+        "id": "P",
+        "unidade": "U",
+        "estado": "anonimato_intencional",
+        "bloqueante": true
+      }
+    ]
+  },
+  "arquivos": {
+    "texto.md": "— Só volto se você pedir.\n",
+    "original.txt": "—Solo volveré si me lo pides.\n",
+    "ponte.txt": "“I’ll only come back if you ask me to.”\n",
+    "sumario.md": "[Volta](texto.md)\n"
+  },
+  "casos": [
+    {
+      "id": "anonimato",
+      "esperado": {
+        "estado": "revisada_edicao_trabalho",
+        "original": "concluida",
+        "intermediaria": "concluida",
+        "falantes": "concluida",
+        "naturalidade": "concluida",
+        "formato": "concluida",
+        "cobertura": "integral",
+        "notas": "inaplicavel",
+        "imagens": "inaplicavel",
+        "conjunto": "concluida",
+        "volume": "revisado_edicao_trabalho"
+      }
+    },
+    {
+      "id": "bloqueio",
+      "alterar": [
+        [
+          [
+            "ocorrencias",
+            0,
+            "estado"
+          ],
+          "em_investigacao"
+        ]
+      ],
+      "esperado": {
+        "estado": "em_trabalho",
+        "original": "concluida",
+        "intermediaria": "concluida",
+        "conjunto": "desatualizada",
+        "volume": "em_trabalho"
+      }
+    },
+    {
+      "id": "crlf",
+      "arquivos": {
+        "texto.md": "— Só volto se você pedir.\r\n",
+        "original.txt": "—Solo volveré si me lo pides.\r\n",
+        "ponte.txt": "“I’ll only come back if you ask me to.”\r\n",
+        "sumario.md": "[Volta](texto.md)\r\n"
+      },
+      "esperado": {
+        "estado": "revisada_edicao_trabalho",
+        "original": "concluida",
+        "intermediaria": "concluida",
+        "conjunto": "concluida",
+        "volume": "revisado_edicao_trabalho"
+      }
+    },
+    {
+      "id": "edicao_original",
+      "alterar": [
+        [
+          [
+            "unidades",
+            0,
+            "fontes",
+            "original",
+            "edicao"
+          ],
+          "E2"
+        ]
+      ],
+      "esperado": {
+        "estado": "em_trabalho",
+        "original": "desatualizada",
+        "intermediaria": "concluida",
+        "naturalidade": "desatualizada",
+        "falantes": "desatualizada",
+        "formato": "desatualizada",
+        "conjunto": "desatualizada"
+      }
+    },
+    {
+      "id": "referencia_intermediaria",
+      "alterar": [
+        [
+          [
+            "unidades",
+            0,
+            "fontes",
+            "intermediaria",
+            "referencia"
+          ],
+          "Segunda publicação"
+        ]
+      ],
+      "esperado": {
+        "estado": "revisada_edicao_trabalho",
+        "original": "concluida",
+        "intermediaria": "desatualizada",
+        "conjunto": "desatualizada",
+        "volume": "em_trabalho"
+      }
+    },
+    {
+      "id": "intermediaria_ausente",
+      "arquivos": {
+        "ponte.txt": null
+      },
+      "esperado": {
+        "estado": "revisada_edicao_trabalho",
+        "original": "concluida",
+        "intermediaria": "desatualizada",
+        "conjunto": "desatualizada"
+      }
+    },
+    {
+      "id": "original_ausente",
+      "arquivos": {
+        "original.txt": null
+      },
+      "esperado": {
+        "estado": "em_trabalho",
+        "original": "desatualizada",
+        "intermediaria": "concluida",
+        "naturalidade": "desatualizada",
+        "conjunto": "desatualizada"
+      }
+    },
+    {
+      "id": "trabalho_mudou",
+      "alterar": [
+        [
+          [
+            "unidades",
+            0,
+            "edicao_trabalho"
+          ],
+          "intermediaria"
+        ]
+      ],
+      "esperado": {
+        "estado": "em_trabalho",
+        "original": "concluida",
+        "intermediaria": "concluida",
+        "naturalidade": "desatualizada",
+        "formato": "desatualizada",
+        "falantes": "desatualizada"
+      }
+    },
+    {
+      "id": "ultimo_parcial",
+      "alterar": [
+        [
+          [
+            "unidades",
+            0,
+            "historico",
+            5,
+            "estado"
+          ],
+          "parcial"
+        ],
+        [
+          [
+            "unidades",
+            0,
+            "historico",
+            5,
+            "escopo"
+          ],
+          [
+            "oração principal"
+          ]
+        ]
+      ],
+      "esperado": {
+        "estado": "em_trabalho",
+        "original": "parcial",
+        "intermediaria": "concluida",
+        "conjunto": "desatualizada"
+      }
+    },
+    {
+      "id": "renomeacao",
+      "alterar": [
+        [
+          [
+            "unidades",
+            0,
+            "arquivo"
+          ],
+          "novo.md"
+        ]
+      ],
+      "arquivos": {
+        "texto.md": null,
+        "novo.md": "— Só volto se você pedir.\n"
+      },
+      "esperado": {
+        "estado": "em_trabalho",
+        "original": "concluida",
+        "intermediaria": "concluida",
+        "naturalidade": "concluida",
+        "formato": "desatualizada",
+        "conjunto": "desatualizada"
+      }
+    },
+    {
+      "id": "texto_alterado",
+      "arquivos": {
+        "texto.md": "— Se você pedir, eu volto.\n"
+      },
+      "esperado": {
+        "estado": "em_trabalho",
+        "original": "desatualizada",
+        "intermediaria": "desatualizada",
+        "cobertura": "desatualizada",
+        "notas": "desatualizada",
+        "imagens": "desatualizada",
+        "conjunto": "desatualizada"
+      }
+    },
+    {
+      "id": "dispensa_sem_hash",
+      "alterar": [
+        [
+          [
+            "unidades",
+            0,
+            "notas",
+            "hash_texto"
+          ],
+          null
+        ]
+      ],
+      "esperado": {
+        "estado": "em_trabalho",
+        "notas": "desatualizada",
+        "imagens": "inaplicavel",
+        "conjunto": "desatualizada"
+      }
+    },
+    {
+      "id": "sumario_alterado",
+      "arquivos": {
+        "sumario.md": "[Regresso](texto.md)\n"
+      },
+      "esperado": {
+        "estado": "revisada_edicao_trabalho",
+        "conjunto": "desatualizada",
+        "volume": "em_trabalho"
+      }
+    },
+    {
+      "id": "sumario_ausente",
+      "arquivos": {
+        "sumario.md": null
+      },
+      "esperado": {
+        "estado": "revisada_edicao_trabalho",
+        "conjunto": "desatualizada",
+        "volume": "em_trabalho"
+      }
+    }
+  ]
+}
