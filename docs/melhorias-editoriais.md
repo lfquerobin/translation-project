@@ -1,19 +1,21 @@
 # Revisão por forma literária
 
-Nas [dez passagens](../AGENTS.md#traduzir-e-aprovar-por-capítulo), use só a linha que ajuda a decidir entre duas leituras. Uma mesma obra pode mudar de forma. Numa cantiga que serve de pista, por exemplo, confira se a palavra que rima ainda permite ao leitor resolver o enigma. Volte à prosa e teste a reação de quem ouviu a cantiga.
+Durante as [dez passagens](../AGENTS.md#traduzir-e-aprovar-por-capítulo), recorra à forma local quando ela mudar a decisão. Numa canção que contém uma pista, a rima ainda permite resolver o enigma?
 
-| Forma ou gênero | Prova de leitura em português |
+Ao traduzir do inglês, leia a cena primeiro em português. Uma expressão de tempo pode marcar apenas uma pausa. “A moment later” pode caber em “Logo depois”. Se uma personagem risca ou repete uma palavra, deixe essa palavra reconhecível na frase e destaque a citação na retomada. Em “Riscou ‘talvez’”, o leitor precisa poder localizar o termo exato.
+
+| Forma ou gênero | O que conferir |
 | --- | --- |
-| Romance e conto | De quem é o juízo na frase? Em “Claro. Agora era culpa dela.”, acrescentar “pensou” pode encerrar uma oscilação entre narrador e personagem. Confira a distância também no tempo verbal e em palavras como “agora”. |
-| Webnovel e folhetim | Releia a deixa anterior autorizada e a retomada. O que se repete e qual palavra mudou? Preserve a diferença entre um plano anunciado e seu cumprimento. Confira a mudança de tratamento pela reação seguinte. |
-| Light novel e prosa ilustrada | Leia até a virada de página sem a imagem. Depois confira posição, gesto e legenda na ilustração disponível. Se “isso” aponta para algo que só o desenho revela, nomeá-lo na fala antecipa a descoberta. Sem imagem, deixe a conferência visual pendente. |
-| Fantasia | Experimente o termo em uma ação concreta. Quem pode fazer o quê depois dela? Se sobreviver e voltar da morte são possibilidades distintas, descarte a expressão que confunde as duas. Preserve o termo da edição no sentido pertinente. |
-| Mistério | Pare antes da solução. Uma pista física prova a causa ou apenas a sugere? Teste se o artigo, o pronome ou a flexão já identificam alguém. “Se ninguém percebesse” também inventa uma quantidade onde “se passasse despercebido” pode bastar. |
-| Terror | Localize o primeiro indício de perigo. Leia a repetição até a quebra. Em “Na escada, passos. No quarto, também.”, repor um verbo pode regularizar o susto. Não dê corpo ao que só se ouve. |
-| Comédia | Cubra a réplica e tente a interpretação que torna a primeira fala inocente. Reponha a resposta. A mesma palavra ainda admite a segunda leitura? Verifique quem entende a graça e quando. |
-| Poesia e canção | Leia até o fim do verso e depois atravesse a quebra. Preserve a segunda leitura, o acento que volta e a variação do refrão. Confira a imagem e a ação depois de rimar. |
-| Teatro e roteiro | Marque quem ainda fala quando começa a rubrica. O gesto interrompe, acompanha ou sucede a fala? Teste a respiração sem dizer as rubricas. Preserve entradas, silêncios e sobreposições. |
-| Clássicos | Compare como duas pessoas de posições diferentes fazem o mesmo pedido. Sustente a diferença em vocativos, verbos e colocação pronominal. Reserve a solenidade para quem a usa, inclusive quando vira deboche. |
+| Romance e conto | Quem julga a cena? Preserve a ironia e a distância do narrador. A fala interior pode dispensar “pensou”. |
+| Webnovel e folhetim | Confira a deixa anterior autorizada, a palavra que muda e o tratamento na resposta. |
+| Light novel e prosa ilustrada | Leia a fala no ritmo da ação. Confira o gesto e o que só a virada da página revela. Sem imagem, deixe a conferência visual pendente. |
+| Fantasia | O termo da edição nomeia um poder ou uma ação comum? Confira o que aconteceu antes de usar uma expressão figurada. |
+| Mistério | Releia o depoimento até a pista. Diferencie o que se viu, ouviu e deduziu. Uma marca de dentes pode identificar o tipo de dente sem identificar o animal. |
+| Terror | Preserve o instante em que a repetição se rompe. Evite nomear o que só se ouve. |
+| Comédia | A primeira leitura ainda descreve a ação? A segunda só aparece na hora certa? |
+| Poesia e canção | Confira acentos, pausas, quebras e variações do refrão. Reconfira a imagem depois de rimar. |
+| Teatro e roteiro | Separe falas e rubricas. Antes de completar uma fala cortada, teste o silêncio e o gesto que a interrompe. |
+| Clássicos | Compare como pessoas de posições diferentes fazem o mesmo pedido. Preserve o contraste sem uniformizar a solenidade. |
 | Ensaio e memórias | Acompanhe o argumento, as citações, a ironia e o grau de certeza. Distinga a crença da época do que o narrador soube depois. |
 | Carta e diário | Preserve datas, formas de tratamento, lacunas e mudanças de intimidade com o destinatário. |
 
