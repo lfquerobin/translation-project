@@ -333,6 +333,15 @@ def extrair_pagina(epub, pagina, *, legado=False, revisao=None):
     if revisao is not None:
         revisao.coletar(pagina, raiz, corpo)
     eventos, avisos = [], []
+    for no in raiz.iter():
+        tag = no.tag.rsplit("}", 1)[-1]
+        estilo = no.text if tag == "style" else no.get("style")
+        if "vertical-" in (estilo or "").lower() or "sideways-" in (estilo or "").lower():
+            avisos.append(("ESCRITA_VERTICAL", "Confira colunas, notas e imagens na ordem visual da edição."))
+        if tag in {"bdi", "bdo"} or no.get("dir", "").lower() in {"rtl", "auto"}:
+            avisos.append(("DIRECAO_TEXTO", "Confira a direção de nomes, números e pontuação na página."))
+        if tag == "link" and "stylesheet" in no.get("rel", "").lower().split():
+            avisos.append(("ESTILO_EXTERNO", "Confira a direção e o conteúdo definido pela folha de estilo."))
 
     def imagem(no):
         referencia = no.get("src") or no.get("href") or no.get(XLINK_HREF)

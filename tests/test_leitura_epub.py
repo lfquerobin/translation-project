@@ -15,6 +15,17 @@ class LeituraEpubTest(unittest.TestCase):
         self.zip.writestr("vazia", b"")
         self.pacote = Pacote(self.zip, Limites(bytes_entrada=len(self.dados)))
 
+    def test_ordem_visual_sem_inverter_o_texto(self):
+        from src.translation_project.epub import extrair_pagina
+
+        with ZipFile(BytesIO(), "w") as livro:
+            livro.writestr("a.xhtml", '<html><head><style>p{writing-mode:vertical-rl}</style>'
+                           '<link rel="stylesheet" href="a.css"/></head>'
+                           '<body><p>月</p><p dir="rtl">باب 12</p></body></html>')
+            eventos, avisos = extrair_pagina(Pacote(livro, Limites()), "a.xhtml")
+            self.assertEqual(eventos, [("texto", "月"), ("texto", "باب 12")])
+            self.assertEqual({a for a, _ in avisos}, {"DIRECAO_TEXTO", "ESCRITA_VERTICAL", "ESTILO_EXTERNO"})
+
     def test_leitura_normal_no_limite_e_repetida(self):
         for _ in range(2):
             resultado = self.pacote.read("dados")

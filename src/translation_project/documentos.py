@@ -35,23 +35,50 @@ def decode(data):
     return data.decode("utf-8")
 
 
+TIME = r"(?:(?:\d{2,}):)?[0-5]\d:[0-5]\d(?:[.,]\d{3})?"
+TIMING = re.compile(rf"({TIME})[ \t]+-->[ \t]+({TIME})(?:[ \t]+.*)?")
+
+
+def milliseconds(value):
+    clock, _, fraction = value.replace(",", ".").partition(".")
+    result = 0
+    for field in clock.split(":"):
+        result = 60 * result + int(field)
+    return result * 1000 + int(fraction or 0)
+
+
 def lines(text, kind, add):
-    cue = False
+    timing = None
+    payload = False
+    block = []
     for match in re.finditer(r"([^\r\n]*)(?:\r\n?|\n|$)", text):
         value = match[1]
         start = match.start()
         if start == 0 and value.startswith("\ufeff"):
             start += 1
             value = value[1:]
-        if kind in {".srt", ".vtt"}:
-            if not value.strip():
-                cue = False
-            if "-->" in value:
-                cue = True
-                continue
-            if not cue:
-                continue
-        add(start, match.end(1), value)
+        if kind not in {".srt", ".vtt"}:
+            add(start, match.end(1), value)
+        elif not value.strip():
+            if timing is not None:
+                check(payload, "Legenda vazia")
+            elif block:
+                check(kind == ".vtt" and block[0].split()[0] in {"WEBVTT", "NOTE", "STYLE", "REGION"},
+                      "Bloco de legenda sem tempo")
+            timing = None
+            block.clear()
+        elif "-->" in value:
+            times = TIMING.fullmatch(value.strip())
+            check(timing is None and len(block) <= 1 and value.count("-->") == 1
+                  and times and milliseconds(times[1]) < milliseconds(times[2]),
+                  "Tempo de legenda inválido ou separador ausente")
+            timing = value
+            payload = False
+        elif timing is not None:
+            add(start, match.end(1), value, timing)
+            payload = True
+        else:
+            block.append(value)
 
 
 class Page(HTMLParser):
@@ -197,15 +224,41 @@ def members(book, kind):
     return list(dict.fromkeys(pages[key] for key in order + list(pages) if key in pages))
 
 
+class Structure:
+    def __init__(self):
+        self.digest = sha256()
+
+    def field(self, data):
+        if isinstance(data, str):
+            data = data.encode()
+        self.digest.update(len(data).to_bytes(8, "big"))
+        self.digest.update(data)
+
+    def record(self, name, data, spans=()):
+        self.field(name)
+        self.field(str(len(spans)))
+        last = 0
+        for begin, end, _ in spans:
+            self.field(data[last:begin])
+            last = end
+        self.field(data[last:])
+
+
 def scan(data, kind):
     check(kind in PLAIN | WEB | PACK, "Formato de documento sem suporte")
     segments = []
+    structure = Structure()
 
     def parse(name, raw):
-        def add(begin, end, value):
+        positions = []
+
+        def add(begin, end, value, timing=None):
             if value.strip():
                 check(len(segments) < 100000, "Excesso de segmentos")
+                positions.append((begin, end, len(segments)))
                 segments.append(dict(id=len(segments)+1, part=name, source=value, target=None))
+                if timing is not None:
+                    segments[-1]["timing"] = timing
 
         if kind in PACK or kind == ".xhtml":
             xml_parts(raw, kind, add)
@@ -215,16 +268,25 @@ def scan(data, kind):
                 Page(text, add)
             else:
                 lines(text, kind, add)
+        structure.record(name, raw if kind in PACK or kind == ".xhtml" else text, positions)
 
     if kind in PACK:
         with ZipFile(BytesIO(data)) as book:
-            for name in members(book, kind):
+            selected = members(book, kind)
+            for name in selected:
                 check(book.getinfo(name).file_size <= 16 << 20, "XML grande demais")
                 parse(name, book.read(name))
+            structure.field(book.comment)
+            selected = set(selected)
+            for name in book.namelist():
+                structure.field(name)
+                if name not in selected:
+                    structure.field(book.read(name))
     else:
         parse("", data)
     check(segments, "Nenhum texto legível")
-    return dict(format=kind, sha256=sha256(data).hexdigest(), segments=segments)
+    return dict(format=kind, sha256=sha256(data).hexdigest(), segments=segments,
+                structure=structure.digest.hexdigest())
 
 def extrair(caminho):
     if caminho.suffix.lower() == ".pdf":

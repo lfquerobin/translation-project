@@ -20,9 +20,12 @@ def extrair(path):
                 or not 0 < len(documento) <= 1000):
             raise ValueError("Informe um PDF sem proteção com 1 a 1000 páginas.")
         linhas = []
+        revisao = []
         for pagina in documento:
             numero = pagina.number + 1
             inicio = len(linhas)
+            esquerda, direita = [], []
+            meio = pagina.cropbox.width / 2
             blocos = pagina.get_text("dict", flags=pymupdf.TEXTFLAGS_TEXT, sort=True)["blocks"]
             for bloco in blocos:
                 for linha in bloco.get("lines", []):
@@ -31,6 +34,16 @@ def extrair(path):
                         if "\ufffd" in texto:
                             raise ValueError(f"Texto ilegível na página {numero}.")
                         linhas.append(dict(id=len(linhas) + 1, page=numero, source=texto, target=None))
+                        # Coordenadas da página sem rotação. Preserve a sequência do extrator.
+                        if linha["bbox"][2] <= meio:
+                            esquerda.append(len(linhas))
+                        elif linha["bbox"][0] >= meio:
+                            direita.append(len(linhas))
             if len(linhas) == inicio:
                 raise ValueError(f"Página {numero} sem texto legível. Confira se há digitalizações.")
-        return dict(format="pdf", sha256=sha256(dados).hexdigest(), pages=len(documento), segments=linhas)
+            if esquerda and direita:
+                revisao.append(dict(page=numero, left=esquerda, right=direita))
+        plano = dict(format="pdf", sha256=sha256(dados).hexdigest(), pages=len(documento), segments=linhas)
+        if revisao:
+            plano["layout_review"] = revisao
+        return plano

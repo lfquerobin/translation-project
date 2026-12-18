@@ -51,7 +51,7 @@ class Documentos(unittest.TestCase):
                 ["<html>", "</html>"]), ["月 & 火", "星", "!"])
 
     def test_office(self):
-        doc = '<w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:r><w:b/><w:t>月</w:t></w:r></w:p>'
+        doc = '<w:tbl xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:tr><w:tc><w:p><w:r><w:b/><w:t>月</w:t></w:r></w:p></w:tc></w:tr></w:tbl>'
         self.sample(".docx", {"word/document.xml": doc, "word/footer1.xml": doc,
                               "word/styles.xml": "<styles/>"}, ["月", "月"])
         self.sample(".odt", {"content.xml": '<t:p xmlns:t="urn:oasis:names:tc:opendocument:xmlns:text:1.0">A<t:span>B</t:span>C</t:p>'}, ["A", "B", "C"])
@@ -76,3 +76,29 @@ class Documentos(unittest.TestCase):
         with ZipFile(self.base / "a.docx", "w") as book:
             book.writestr("../unsafe", "bad")
         self.call(self.base / "a.docx", ok=False)
+
+    def test_legendas_e_estrutura(self):
+        caminho = self.base / "trecho.vtt"
+        tempo = "00:00.000 --> 00:01.250 align:start"
+        trecho = f"WEBVTT\n\n{tempo}\n<v Nell>نور</v>\n\n"
+        caminho.write_bytes(trecho.encode())
+        dados = self.call(caminho)
+        self.assertEqual(dados["segments"][0]["timing"], tempo)
+        self.assertEqual(dados["segments"][0]["source"], "<v Nell>نور</v>")
+        caminho.write_bytes(trecho.replace("01.250", "02.250").encode())
+        self.assertNotEqual(self.call(caminho)["structure"], dados["structure"])
+        for falha in ["00:03 --> 00:02\nOi", "00:02 --> 00:03\n", "Oi", "00:02 --> 00:03\nOi\n00:03 --> 00:04\nFim"]:
+            caminho.write_bytes((trecho + falha).encode())
+            self.call(caminho, ok=False)
+
+    def test_estrutura_aponta_mudanca_de_link_ou_direcao(self):
+        caminho = self.base / "texto.html"
+        texto = '<p dir="rtl"><a href="p#nota">نور</a></p>'
+
+        def estrutura(valor):
+            caminho.write_bytes(valor.encode())
+            return self.call(caminho)["structure"]
+
+        self.assertEqual(estrutura(texto), estrutura(texto.replace("نور", "Luz")))
+        for antes, depois in [("nota", "fim"), ("rtl", "ltr")]:
+            self.assertNotEqual(estrutura(texto), estrutura(texto.replace(antes, depois)))
