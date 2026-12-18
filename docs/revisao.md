@@ -2,7 +2,11 @@
 
 Use depois da redação independente, apenas com evidências liberadas. Guarde os registros em ambiente privado, separados do manuscrito. A fila organiza achados de leitores e verificadores. Não descobre erros sozinha. Para um texto curto, faça a mesma conferência à mão.
 
-Quando uma resposta parecer uma descrição, diga a pergunta e a réplica em voz alta e corte o que o interlocutor já sabe. Numa cena de perigo, diferencie sair com vida de voltar à vida. Leia do gesto à reação seguinte para conferir quem percebe o quê e até onde dura a mudança de tempo, inclusive na frase de dúvida.
+Leia a fala, a réplica e a reação sem os rótulos. Em “Ele tem um cargo alto e fala mais alto ainda”, trocar “alto” por “importante” apaga o eco. Uma réplica como “Que figura, hein?” pode caber melhor que uma descrição dos traços do sujeito. Confira se a ironia pertence à personagem ou só ao leitor. Na despedida, pese a intimidade do tratamento antes de traduzir cada título.
+
+Se a frase engasgar, reconte o gesto com verbos e recupere o ritmo do original. Em “Ao conferir a porta, seus ombros relaxaram”, quem conferiu? “Ela conferiu a porta e relaxou os ombros” devolve a ação à pessoa. Mantenha personificações intencionais. Siga a mudança de tempo até a reação e a dúvida seguinte.
+
+Teste a inferência também nas linhas que ficaram como vieram. A marca de um canino identifica o tipo de dente. Que passagem permite nomear o animal? Numa cena de perigo, diferencie sair com vida de voltar à vida.
 
 ## Revisão individual ou em equipe
 
