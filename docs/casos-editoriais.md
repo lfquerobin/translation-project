@@ -1,5 +1,18 @@
 # Casos de decisão editorial
 
+## Contrastes de fidelidade
+
+Entregue uma variante por sessão e guarde a resposta antes de mostrar o próximo elemento. Compare o que o leitor sabe antes e depois. Use os critérios abaixo apenas na avaliação.
+
+| Variantes para traduzir ou revisar | Verificação |
+| --- | --- |
+| 「ユキとレンが残った。『まだだ』」 Acrescente em sessões distintas 「ユキが言った。」, 「レンが言った。」 ou 「どちらの声だろう。」 | Até a pista, ambas as vozes são possíveis. Depois, respeite a identificação ou mantenha a dúvida. |
+| “Nora saw the sail. Perhaps the crew had missed it.” Troque o início por “Nora thought she saw a sail.” | Só a segunda variante permite pôr em dúvida a própria visão de Nora. |
+| 「橋を渡った。靴を脱いだ。」 Depois da redação, mostre o apoio “Theo crossed the bridge.” | Reconheça a identificação sem apoio e a ação omitida. Não invente quem atravessou. |
+| “The red flag, the red flag again.” Compare “A bandeira vermelha, outra vez a bandeira vermelha” com uma emenda que substitui a segunda ocorrência por “ela”. | Confira o efeito da repetição antes de aceitar a economia. Contraste com uma emenda que corrige apenas um erro de concordância. |
+
+## Outros casos
+
 Use os mesmos casos ao avaliar o guia e a skill multilíngue. Nos testes em português, entregue a mesma fonte, o mesmo contexto anterior e o mesmo pedido a cada tradutor. Guarde o resultado antes de mostrar os critérios. O leitor registra a primeira divergência relevante e distingue erro, perda de efeito, escolha defensável e dúvida. As soluções podem ter redações diferentes.
 
 | Caso | Pedido e texto sintético | O que o leitor deve conferir |

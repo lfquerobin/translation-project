@@ -23,8 +23,8 @@ Para obras em EPUB com entrega em Markdown, siga o [guia de preparação do volu
 
 ## Preparar a tradução
 
-- Confira se o original e qualquer fonte intermediária correspondem à mesma versão e unidade da obra. Compare títulos, numeração, edição e começo e fim quando houver dúvida. Trate índices de erros e guias de outras versões como referências para investigar passagens.
-- Leia as fontes inteiras antes de traduzir. Consulte o capítulo anterior quando houver retomada, além do glossário, das referências de voz e das dúvidas já registradas. Selecione o contexto pertinente à cena, ao interlocutor e ao que as personagens e o leitor sabem naquele ponto.
+- Identifique a edição e a unidade pelos dados disponíveis. Leia integralmente o original ou, na ausência dele, a fonte de trabalho. Consulte o contexto anterior, o glossário e as vozes pertinentes à cena, ao interlocutor e ao que cada um sabe.
+- Com original e apoio separados, preserve a primeira leitura das passagens difíceis e uma primeira redação pelo original antes de abrir o apoio. Depois confira edição, título, limites e texto integral do apoio. Se viu as fontes juntas, declare a exposição no registro de revisão quando houver. Consulte a [ordem de leitura e confronto](docs/fluxo.md#leitura-independente).
 - Em [retradução independente](docs/fluxo.md#leitura-independente), limite essas consultas aos registros anteriores já disponíveis naquele ponto. Preserve a nova redação antes de abrir a tradução e as fichas da unidade em curso.
 - Use o original para conferir sentido, sujeitos, ações, referentes, negações, quantificadores, grau de certeza, causalidade e ordem temporal. Confira a fonte intermediária quando for utilizada. Se uma fonte necessária estiver inacessível, registre o que ficou sem cotejo e mantenha a etapa correspondente em aberto.
 - Quando o projeto acompanhar um manual ou uma fonte online, compare o texto da obra e as notas. Desconsidere alterações apenas de navegação, estilos, scripts, espaços ou elementos automáticos. Quando houver mudança de conteúdo relevante, preserve uma captura datada ou outro registro verificável e identifique as passagens afetadas.
@@ -32,10 +32,10 @@ Para obras em EPUB com entrega em Markdown, siga o [guia de preparação do volu
 ## Traduzir prosa e diálogos
 
 - Reformule a sintaxe quando o português pedir, conferindo novamente o sentido. Preserve repetições intencionais, pausas, hesitações, interrupções, intensidade e grau de formalidade. Use as referências de voz como exemplos de contexto. Evite acrescentar gíria, regionalismo, palavrão ou solenidade sem apoio na fonte.
-- Em condições, identifique o que precisa acontecer, o que depende disso e se a personagem trata a hipótese como possível, improvável ou já perdida. Teste a frase na ordem em que alguém a diria em português. Confira se a negação, a restrição ou a ressalva ainda recai sobre a mesma coisa e se a resposta continua fazendo sentido.
+- Separe o acontecimento de quem o percebe, supõe ou recorda. Pergunte o que continua verdadeiro se a hipótese for falsa. Aplique a negação só ao elemento negado. Distinga excluir um motivo de acrescentar outro, possibilidade de promessa e reflexo de intenção. Experimente a condição em voz alta com a réplica e recoteje o sentido.
 - Antes de suavizar uma construção incomum, confira o efeito da metáfora, da personificação ou do som na cena. Se o recurso não funcionar em português, procure outra forma de produzir esse efeito sem acrescentar informações ou piadas. Entre soluções igualmente fiéis e naturais, prefira a que preserve melhor o ritmo, as imagens e as leituras possíveis.
-- Preserve o ponto de vista da cena. Diante de uma ambiguidade, identifique o que o original permite e o que exclui antes de consultar a intermediária. Se a concordância ou a explicitação de um referente antecipar a resposta, tente mudar o sujeito ou a ordem da frase. Preserve tanto a pista inicial quanto o momento em que ela ganha sentido. Se a obra deixar a questão em aberto, faça o mesmo.
-- Confira quem fala pela narração, pelas ações, pelos referentes e pelo diálogo completo. Alternância, pronomes e cacoetes são pistas auxiliares. Diferencie fala pronunciada, pensamento, citação e narração. Ao rotular falas, conserve as citações internas e respeite as falas incorporadas à narração.
+- Antes da pista, teste cada leitura plausível na frase portuguesa. Uma delas ficou impossível por causa do gênero, da pessoa verbal, de um objeto acrescentado ou do rótulo? Tente omitir o referente, mudar a ordem ou partir da ação. Releia com a pista. Preserve quem já foi identificado e a palavra que permite reconhecê-lo, mesmo se a identidade continuar aberta para outra personagem.
+- Distinga quem age, fala, ouve e é mencionado. Priorize atribuições explícitas, ações ligadas à fala e marcas gramaticais. Teste a alternativa mais forte contra a cena. Relação, registro, alternância e cacoetes ajudam, mas podem enganar numa imitação ou interrupção. Diferencie fala, pensamento, citação e narração. Preserve as citações internas e as falas incorporadas à narração.
 - No registro da obra, diferencie o anonimato intencional de uma atribuição ainda incerta. Para uma dúvida editorial, anote o trecho exato, o original quando disponível, os candidatos, o motivo, a fonte e o que falta confirmar. Use no texto a marcação definida pela obra e mantenha as hipóteses no registro.
 - Preserve e traduza as notas da fonte. Registre observações novas fora da narrativa, nos arquivos editoriais do projeto, salvo instrução do usuário.
 
@@ -46,7 +46,7 @@ Leia o guia central e o `AGENTS.md` da obra. Use as convenções locais para edi
 | Tarefa | Leitura antes de começar |
 | --- | --- |
 | Criar obra ou mudar convenções | [Criação de projeto](docs/criar-projeto.md) e modelos aplicáveis. |
-| Traduzir ou revisar | Unidade e fontes integrais, `LINKS.md`, glossário, vozes, pendências e contexto anterior relevante. |
+| Traduzir ou revisar | Unidade, `LINKS.md`, glossário, vozes e contexto autorizado. Respeite a ordem de acesso às fontes e pendências. |
 | Preparar volume EPUB | [Guia de EPUB](docs/traduzir-epub.md), inventário e convenções de imagens. |
 | Migrar, validar, gerar vistas ou buscar memória | [Guia de registro e verificador](docs/registro-e-verificador.md) e registros canônicos da obra. |
 
@@ -61,15 +61,15 @@ Desde a primeira redação editorial, trabalhe cada unidade para entrega em vers
 As dez passagens organizam a leitura. Ajuste a conferência à [forma literária do trecho](docs/melhorias-editoriais.md), inclusive em poemas, cartas ou canções dentro de um capítulo. Registre os resultados nas etapas existentes, sem criar dez aprovações.
 
 1. **Preparação.** Delimite unidade, edição, fontes, cena anterior, decisões e pendências conforme [Preparar a tradução](#preparar-a-tradução).
-2. **Leitura integral.** Confirme a correspondência pelos limites e leia o original e a intermediária disponível por inteiro. Identifique efeitos que dependem da cena completa. Em revisão, leia também o português vigente. Na retradução independente, só abra a versão anterior depois de preservar a nova. Em passagens ambíguas, leia primeiro o original e só então confronte o que a intermediária acrescenta ou omite.
+2. **Leitura integral.** Leia a fonte de partida inteira. Identifique efeitos que dependem da cena completa. Em revisão, leia também o português vigente. Na retradução independente, só abra a versão anterior depois de preservar a nova.
 3. **Redação.** Traduza em português literário natural, mantendo intenção, voz e efeito literário. Em revisão, preserve soluções defensáveis.
-4. **Fidelidade.** Volte a cada fonte do início ao fim. Confira sujeitos, ações, referentes, negações, quantificadores, intensidade, certeza, ambiguidades, tempo, causalidade, imagens e perspectiva. Quando houver ambiguidade, pare antes da próxima pista e compare o que o leitor pode deduzir em cada língua.
+4. **Fidelidade.** Confronte agora a redação com cada fonte inteira separadamente. Localize no original o indício que sustenta cada esclarecimento do apoio antes de incorporá-lo. Confira sujeitos, ações, referentes, negações, quantificadores, intensidade, certeza, ambiguidades, tempo, causalidade, imagens e perspectiva.
 5. **Cobertura.** Alinhe cenas, limites, separadores, notas e imagens nas versões pertinentes. Confira cada frase, verso e rubrica mesmo em parágrafos reunidos ou divididos. Procure omissões, duplicações e cortes.
 6. **Falantes.** Confira atribuições, interrupções, pensamentos, citações e anonimato conforme [Traduzir prosa e diálogos](#traduzir-prosa-e-diálogos).
 7. **Vozes.** Distinga a pessoa a quem se fala daquela de quem se fala. Compare a fala com outra da mesma personagem em situação semelhante. Confira se o tratamento, o ritmo e a ironia mudam com o interlocutor, a presença de terceiros ou a evolução da relação. No discurso indireto livre, preserve a voz da personagem dentro da narração.
 8. **Naturalidade.** Leia o português continuamente sem a fonte à vista. Ouça o ritmo das transições, das interrupções, das falas curtas, dos gritos e das trocas de falante. Compare as variações de um refrão no mesmo andamento. Teste se o artigo, a concordância, o sujeito expresso ou o rótulo da fala revelam antes da hora uma informação ausente no original.
 9. **Continuidade.** Confira termos, repetições intencionais e retomadas entre cenas ou ciclos, respeitando o conhecimento disponível naquele instante. Releia a preparação e o desfecho de piadas e jogos de palavras em conjunto. No diálogo, teste a fala sozinha e depois com a réplica. Confira [onde registrar cada pista](docs/fluxo.md#pistas-e-retomadas).
-10. **Finalização.** Recoteje cada passagem alterada. Reabra o arquivo salvo e confira cabeçalho, nomes, diálogos, notas e posição das imagens. Registre evidências, execute os verificadores disponíveis e revise a entrega. Justifique diferenças legítimas, como a separação de fala e narração.
+10. **Finalização.** Compare a redação preservada e o refinamento com a fonte. Separe correção, ganho de leitura, preferência e dano. Desfaça só o que introduziu perda e releia a passagem com a réplica ou retomada. Reabra o arquivo salvo e confira cabeçalho, nomes, diálogos, notas e posição das imagens. Registre evidências, execute os verificadores disponíveis e justifique diferenças legítimas de divisão.
 
 ## Registrar e entregar
 
