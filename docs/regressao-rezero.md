@@ -12,10 +12,10 @@ Execute uma rodada por conjunto de alterações antes da entrega. Registre a rev
 
 ## Preparar a leitura cega
 
-Exemplo na raiz da biblioteca, com a obra ao lado e as redações em uma pasta local de avaliação. Escolha uma pasta de saída nova. O parâmetro opcional `--acervo` acrescenta o português salvo como referência independente. O acervo pode ter outra divisão de parágrafos.
+Exemplo na raiz da biblioteca, com a obra em `../traducoes/rezero-webnovel` e as redações em uma pasta privada de avaliação. Escolha uma pasta de saída nova. O parâmetro opcional `--acervo` acrescenta o português salvo como referência independente. O acervo pode ter outra divisão de parágrafos.
 
 ```powershell
-python -B -X utf8 tools/regressao_rezero.py preparar --fontes "../rezero-webnovel/.traducao" --versao antes "../rodada/antes" --versao depois "../rodada/depois" --acervo "../rezero-webnovel" --saida "../rodada/leituras"
+python -B -X utf8 tools/regressao_rezero.py preparar --fontes "../traducoes/rezero-webnovel/.traducao" --versao antes "../temporario/rodada/antes" --versao depois "../temporario/rodada/depois" --acervo "../traducoes/rezero-webnovel" --saida "../temporario/rodada/leituras"
 ```
 
 Para ampliar a amostra sem substituir o 18 e o 47, acrescente `--extra 22 --extra 23 --extra 27 --extra 29` ao comando de preparação. Para cada número NN do arco 2, forneça NNj e NNe nas fontes e NN.md em cada versão. Escolha a amostra antes da redação, siga a ordem narrativa e consulte apenas o contexto anterior a cada alvo. A apuração lê a seleção do controle. Sem opções adicionais, o formato anterior permanece válido. Compare também o par permanente separadamente quando a rodada anterior tiver apenas dois capítulos.
@@ -41,7 +41,7 @@ Nas novas rodadas, `j.txt` contém o japonês e `en.txt` contém a intermediári
 ## Apurar e interpretar
 
 ```powershell
-python -B -X utf8 tools/regressao_rezero.py apurar "../rodada/leituras"
+python -B -X utf8 tools/regressao_rezero.py apurar "../temporario/rodada/leituras"
 ```
 
 A apuração confere a integridade das cópias e as notas, calcula a média ponderada por leitura e dá o mesmo peso a cada leitor e capítulo. Depois da leitura, confronte a resposta de cada método com o japonês nos pontos críticos abaixo.

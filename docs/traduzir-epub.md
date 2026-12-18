@@ -13,7 +13,7 @@ Use este fluxo quando a edição de trabalho estiver em EPUB e a entrega for em 
 Da raiz das ferramentas, faça primeiro uma leitura da edição:
 
 ```powershell
-python -B -m src.translation_project importar "../edicao.epub" --projeto "../obra" --dry-run
+python -B -m src.translation_project importar "../edicao.epub" --projeto "../traducoes/obra" --dry-run
 ```
 
 A proposta JSON inclui SHA-256, metadados, manifesto, spine, navegação, ocorrências de imagens e agrupamentos sugeridos. O spine preserva capas, extras, páginas sem entrada no sumário, itens não lineares e repetições. Revise as sugestões e prepare um arquivo de confirmação no formato abaixo. Os IDs `p0001`, `p0002` e seguintes correspondem a ocorrências do spine, não a nomes de arquivo.
@@ -34,8 +34,8 @@ Consulte também os diagnósticos da proposta. Eles indicam onde conferir leitur
 Inclua todas as ocorrências do spine em ordem. A lista `navegacao` pode excluir as páginas nav declaradas no manifesto. A confirmação pertence à edição identificada pelo hash. Use `--anterior` com a proposta ou o inventário anterior para comparar a edição.
 
 ```powershell
-python -B -m src.translation_project inventario gerar "../edicao.epub" --projeto "../obra" --confirmacao "../confirmacao.json" --saida "Volume 01/inventario.json" --dry-run
-python -B -m src.translation_project inventario gerar "../edicao.epub" --projeto "../obra" --confirmacao "../confirmacao.json" --saida "Volume 01/inventario.json" --aplicar --extrair-imagens --esqueleto
+python -B -m src.translation_project inventario gerar "../edicao.epub" --projeto "../traducoes/obra" --confirmacao "../confirmacao.json" --saida "Volume 01/inventario.json" --dry-run
+python -B -m src.translation_project inventario gerar "../edicao.epub" --projeto "../traducoes/obra" --confirmacao "../confirmacao.json" --saida "Volume 01/inventario.json" --aplicar --extrair-imagens --esqueleto
 ```
 
 Para criar o sumário e os arquivos das unidades, escolha uma das duas opções na simulação e na gravação.

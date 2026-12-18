@@ -13,7 +13,7 @@ Para um trecho avulso, aplique as passagens pertinentes ao texto fornecido e ent
 1. Use um repositório próprio para cada obra ou versão. Siga o [passo a passo de criação](docs/criar-projeto.md) e escolha entre copiar os [modelos](modelos/projeto/) e inicializar um cadastro estruturado.
 2. Prepare `README.md` e `AGENTS.md` para definir escopo e convenções, `LINKS.md` para as fontes, `GLOSSÁRIO.md` e `VOZES.md` para as decisões editoriais e `ACOMPANHAMENTO.md` e `PENDÊNCIAS.md` para registrar o trabalho. Preencha os dados verificáveis e mantenha em aberto o que ainda depende da edição ou da fonte.
 3. Antes de salvar a primeira unidade, confirme a edição, as fontes e as convenções de arquivo, cabeçalho, diálogo, notas, estado e revisão. Registre as escolhas no repositório da obra. Se já houver registros estruturados, use a fonte de verdade definida pela obra.
-4. Adicione o link, a versão e a situação do repositório no [índice de projetos](projetos/README.md).
+4. Para obras públicas com divulgação autorizada, adicione o link, a versão e a situação do repositório no [índice de projetos](projetos/README.md).
 
 Use `Referências/` conforme houver material auxiliar local. Para automatizar o acompanhamento, consulte o [guia de registro e verificador](docs/registro-e-verificador.md).
 

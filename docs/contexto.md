@@ -5,8 +5,8 @@ Disponível desde a versão 0.2.0. Os comandos leem um projeto central v2. Se es
 ## Durante a redação independente
 
 ```powershell
-traducao contexto preparar C02 --projeto "../Minha obra"
-traducao contexto buscar C02 "Lua" --limite 3 --projeto "../Minha obra"
+traducao contexto preparar C02 --projeto "../traducoes/Minha obra"
+traducao contexto buscar C02 "Lua" --limite 3 --projeto "../traducoes/Minha obra"
 ```
 
 Use `nova` somente após a última unidade, na versão padrão do cadastro. Para começar um projeto vazio, rode `preparar nova` e confirme as fontes em LINKS.md. Reserve esse identificador para o comando. O roteiro traz as dez passagens do [guia](../AGENTS.md). A preparação mostra fontes cadastradas do alvo e até seis linhas da transição anterior. A pesquisa devolve totais e exemplos por categoria. Os capítulos são ordenados por `ordem`, dentro da mesma edição. Nenhum dos comandos abre o texto do alvo ou dos capítulos seguintes.
@@ -29,8 +29,8 @@ Os registros estruturados são opcionais. Consulte o [guia de registro](registro
 Para conferir o que uma personagem sabe em determinado momento, use os IDs da obra. Por exemplo, para preparar C03 na perspectiva de Lia e consultar o que Rui sabe no ciclo A, use
 
 ```powershell
-traducao contexto preparar C03 --ciclo A --ponto-de-vista lia --conhecimento rui --projeto "../Minha obra"
-traducao contexto buscar C03 "Lua" --ciclo A --ponto-de-vista lia --projeto "../Minha obra"
+traducao contexto preparar C03 --ciclo A --ponto-de-vista lia --conhecimento rui --projeto "../traducoes/Minha obra"
+traducao contexto buscar C03 "Lua" --ciclo A --ponto-de-vista lia --projeto "../traducoes/Minha obra"
 ```
 
 O par `--ciclo` e `--ponto-de-vista` restringe os exemplos aos segmentos da cena com os dois campos correspondentes. A opção `--conhecimento` exige ainda uma entrada para a personagem nesse ciclo. O segundo comando dispensa essa exigência. As duas consultas omitem a transição, a prosa avulsa, o glossário e as vozes sem classificação de cena. Sem segmentos elegíveis, a lista permanece vazia. Para investigar lembranças recuperadas em outro ciclo depois da redação, consulte a [memória por momento narrativo](registro-e-verificador.md#memória-por-momento-narrativo).
@@ -38,9 +38,9 @@ O par `--ciclo` e `--ponto-de-vista` restringe os exemplos aos segmentos da cena
 ## Depois de congelar a redação
 
 ```powershell
-traducao contexto retomar --projeto "../Minha obra"
-traducao contexto retomar C02 --projeto "../Minha obra"
-traducao contexto conferir C02 --projeto "../Minha obra"
+traducao contexto retomar --projeto "../traducoes/Minha obra"
+traducao contexto retomar C02 --projeto "../traducoes/Minha obra"
+traducao contexto conferir C02 --projeto "../traducoes/Minha obra"
 ```
 
 A retomada geral lista as unidades e as etapas a rever. Com ID, inclui fontes, pendências bloqueantes e o último registro por etapa. Use esses comandos após a fase cega. Releia as decisões e pendências completas antes de propor mudanças.

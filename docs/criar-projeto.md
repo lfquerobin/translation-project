@@ -4,12 +4,14 @@ Use um repositório próprio para cada obra ou versão em trabalho. O [guia edit
 
 ## 1. Preparar o repositório
 
+Na organização recomendada, o guia e a pasta `traducoes/` ficam no mesmo diretório. Cada obra tem uma raiz independente em `traducoes/<nome>/`, com o próprio cadastro e a própria memória. Execute os exemplos a partir da raiz do guia. A opção `--projeto` também aceita outros locais.
+
 1. Crie ou clone o repositório da obra. Escolha o [modo de criação](../README.md#início-rápido). No modo manual, copie os arquivos de [modelos/projeto](../modelos/projeto/) para a raiz dele, mantendo os nomes. Preencha os campos que já podem ser confirmados e indique os que estão a definir.
 2. Identifique a edição ou versão, o idioma de origem e o idioma de destino. Registre a fonte original e, se usada, a intermediária em `LINKS.md`. Uma obra pode ficar em preparação até que essas fontes sejam definidas.
 3. No `AGENTS.md` local, mantenha o link para o guia geral e escreva as convenções da obra. Registre a divisão dos textos, os nomes dos arquivos, o cabeçalho, as marcas de diálogo e a forma de indicar status e pendências.
-4. Adicione a obra ao [índice do projeto principal](../projetos/README.md), com o link do repositório, a versão quando conhecida e a situação atual.
+4. Se a obra for pública e houver autorização, adicione a obra ao [índice do projeto principal](../projetos/README.md), com o link do repositório, a versão quando conhecida e a situação atual.
 
-O comando local `traducao init --projeto "../Minha obra" --dry-run` mostra quais modelos seriam copiados. Use `--aplicar` para criá-los, preservando arquivos existentes. Para começar com o registro central e duas vistas geradas, acrescente `--estruturado`. Essa escolha é opcional e o comando não configura remoto.
+O comando local `traducao init --projeto "../traducoes/Minha obra" --dry-run` mostra quais modelos seriam copiados. Use `--aplicar` para criá-los, preservando arquivos existentes. Para começar com o registro central e duas vistas geradas, acrescente `--estruturado`. Essa escolha é opcional e o comando não configura remoto.
 
 ## 2. Arquivos iniciais
 

@@ -70,9 +70,9 @@ Use `cobertura` para registrar se a unidade tem tradução integral ou parcial e
 Para obter `hash_texto`, use `status --json`. O cálculo do SHA-256 substitui apenas CRLF por LF e conserva todos os demais bytes. A comparação aceita também o hash anterior em CRLF ou o dos bytes exatos. Arquivos binários continuam sujeitos à comparação byte a byte. Mudanças de texto invalidam conservadoramente as revisões associadas. Renomear preserva os hashes de texto e exige reconferir o formato. O estado deriva da evidência mais recente de cada etapa. A restauração dos mesmos bytes pode restabelecer a vigência enquanto não houver uma invalidação explícita registrada.
 
 ```powershell
-python -B -m src.translation_project status --projeto "../obra" --json
-python -B -m src.translation_project invalidar --projeto "../obra" --dry-run
-python -B -m src.translation_project invalidar --projeto "../obra" --aplicar --saida projeto-reavaliado.json
+python -B -m src.translation_project status --projeto "../traducoes/obra" --json
+python -B -m src.translation_project invalidar --projeto "../traducoes/obra" --dry-run
+python -B -m src.translation_project invalidar --projeto "../traducoes/obra" --aplicar --saida projeto-reavaliado.json
 ```
 
 A cópia produzida por `invalidar` acrescenta eventos de invalidação e mantém as evidências anteriores. A obra decide quando adotar a cópia como registro. A saída exige um nome novo dentro do projeto. A mesma regra vale para `migrar`.
@@ -122,8 +122,8 @@ A migração automática atende ao cadastro central v1. A transcrição de Markd
 Para migrar o registro central v1, examine o mapeamento em modo de leitura. A opção explícita `--aplicar` grava uma cópia nova. A migração preserva campos locais e o objeto anterior em `revisoes_legadas`. Ela conserva o cotejo de escopo único sem atribuí-lo ao original ou à intermediária. Revise os tipos, as edições e as evidências antes de adotar a cópia.
 
 ```powershell
-python -B -m src.translation_project migrar --projeto "../obra" --dry-run
-python -B -m src.translation_project migrar --projeto "../obra" --aplicar --saida projeto-v2.json
+python -B -m src.translation_project migrar --projeto "../traducoes/obra" --dry-run
+python -B -m src.translation_project migrar --projeto "../traducoes/obra" --aplicar --saida projeto-v2.json
 ```
 
 ## Verificador
@@ -143,11 +143,11 @@ Mantenha a conferência comum em modo de leitura. Separe a opção de regenerar 
 ### Verificação geral e vistas locais
 
 ```powershell
-traducao verificar --projeto "../obra" --unidade V01-C01 --estrito --json
-traducao sincronizar --projeto "../obra" --dry-run
-traducao sincronizar --projeto "../obra" --conferir
-traducao sincronizar --projeto "../obra" --aplicar
-traducao validar-entrega --projeto "../obra" --volume V01
+traducao verificar --projeto "../traducoes/obra" --unidade V01-C01 --estrito --json
+traducao sincronizar --projeto "../traducoes/obra" --dry-run
+traducao sincronizar --projeto "../traducoes/obra" --conferir
+traducao sincronizar --projeto "../traducoes/obra" --aplicar
+traducao validar-entrega --projeto "../traducoes/obra" --volume V01
 ```
 
 `verificar` confere a estrutura da obra e os vínculos do registro central. Configure `convencoes.cabecalhos` com os nomes de campos exigidos. Um campo pode ser um texto ou um objeto com `nome` e `tipo` (`texto`, `data` ou `link`). Declare `pastas_texto` para localizar arquivos Markdown órfãos. A comparação de ocorrências de fala é opcional e usa `convencoes.falas` com os delimitadores `abertura` e `fechamento`, `rotulos` conhecidos e `rotulo_anonimo` quando usado. O registro associa uma ocorrência por repetição e guarda a identificação incerta separada do anonimato intencional.
@@ -177,10 +177,10 @@ Em cada raiz confira `git status -sb`, `git remote -v`, `git diff`, `git diff --
 Para adotar registros estruturados, configure os caminhos relativos em `convencoes.glossario` e `convencoes.vozes`. Os contratos são [glossário v1](../schemas/glossario-v1.schema.json) e [vozes v1](../schemas/vozes-v1.schema.json). Migre decisões, referências e notas antes de gerar as vistas Markdown correspondentes. Em um projeto que use apenas Markdown, mantenha os arquivos editoriais editáveis normalmente.
 
 ```powershell
-traducao glossario verificar --projeto "../obra" --estrito
-traducao glossario afetadas --projeto "../obra" --termo TERMO-001
-traducao glossario afetadas --projeto "../obra" --termo TERMO-001 --volume V01 --incluir-citacoes
-traducao vozes verificar --projeto "../obra"
+traducao glossario verificar --projeto "../traducoes/obra" --estrito
+traducao glossario afetadas --projeto "../traducoes/obra" --termo TERMO-001
+traducao glossario afetadas --projeto "../traducoes/obra" --termo TERMO-001 --volume V01 --incluir-citacoes
+traducao vozes verificar --projeto "../traducoes/obra"
 ```
 
 Cadastre formas inteiras em `variantes_alerta`. Uma forma pode ser texto ou um objeto com `forma` e `flexoes` explicitamente registradas. A busca normaliza Unicode em NFC sem retirar acentos. Use `sensivel_caixa` para exigir a caixa registrada. `contexto_busca` e `excluir_contexto` limitam a busca na mesma linha. `edicao` e `escopo.inicio`/`fim` delimitam a aplicação narrativa. Citações entre aspas e código são ignorados por padrão. Os alertas localizam candidatas para revisão humana. A busca de afetadas também considera a forma adotada, variantes aceitas e formas anteriores do histórico.
@@ -196,9 +196,9 @@ Vozes usam IDs próprios, inclusive para personagens com o mesmo nome. Uma hipó
 Defina `convencoes.memoria.segmentos` como caminho relativo para um registro conforme o [schema de segmentos v1](../schemas/segmentos-v1.schema.json). Cada trecho vincula unidade, tradução salva, referência e, se conferido, o SHA-256 do arquivo da unidade. Registre os campos de contexto conforme o que o leitor já sabe. Use `visivel_apos` para adiar resultados que dependem de uma revelação posterior.
 
 ```powershell
-traducao memoria atualizar --projeto "../obra" --dry-run
-traducao memoria atualizar --projeto "../obra" --aplicar
-traducao memoria buscar "uma expressão" --projeto "../obra" --obra "Nome da obra" --versao "E1" --ate V01-C01
+traducao memoria atualizar --projeto "../traducoes/obra" --dry-run
+traducao memoria atualizar --projeto "../traducoes/obra" --aplicar
+traducao memoria buscar "uma expressão" --projeto "../traducoes/obra" --obra "Nome da obra" --versao "E1" --ate V01-C01
 ```
 
 Por padrão, a busca retorna trechos vigentes e revisados até a unidade indicada, inclusive. `--incluir-trabalho` inclui trechos em trabalho. `--incluir-futuro` amplia o limite dentro da mesma versão e deve ser usado apenas quando a tarefa exigir esse contexto. O resultado indica a situação do cotejo original separadamente. A busca lexical usa FTS5 quando disponível, com alternativa local por substrings. `--sem-fts` força a alternativa e `atualizar --aplicar --reconstruir` reconstrói o índice.

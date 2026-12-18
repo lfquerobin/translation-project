@@ -28,18 +28,20 @@ Para um trecho avulso, informe o original e o resultado desejado. A tradução p
 ## Início rápido
 
 1. Leia o [guia editorial](AGENTS.md) e defina a edição e as fontes no [roteiro de criação](docs/criar-projeto.md). Para trabalhar só em Markdown, copie os sete [modelos](modelos/projeto/) para uma raiz vazia e preencha as convenções. Esse caminho dispensa Python.
-2. Para automatizar, use Python 3.10 ou superior. Na raiz de `translation-project-portuguese`, simule a criação em uma pasta nova no PowerShell.
+2. Para automatizar, use Python 3.10 ou superior. Na raiz de `translation-project-portuguese`, simule a criação de uma pasta por obra dentro de `../traducoes/`. O nome da obra e o caminho são livres. No PowerShell, execute o comando a seguir.
 
    ```powershell
-   python -B -m src.translation_project init --projeto "../Minha obra" --estruturado --dry-run
+   $nova = Join-Path (Split-Path -Parent $PWD.Path) "traducoes/Minha obra"
+   $nova
+   python -B -m src.translation_project init --projeto $nova --estruturado --dry-run
    ```
 
    Confira o destino e a lista. Troque `--dry-run` por `--aplicar` para criar o cadastro v2 e os documentos. Edite `projeto.json` e gere as vistas conforme o [contrato](docs/registro-e-verificador.md#vistas-e-migração). O comando preserva arquivos existentes, inclusive vistas manuais. Escolha o modo antes de copiar modelos.
-3. Registre a obra no [índice](projetos/README.md). Para retomar uma obra existente, abra seu README e escolha a atividade no [fluxo](docs/fluxo.md). Confira se ela usa um adaptador próprio antes de executar comandos de escrita.
+3. Se a obra for pública e tiver divulgação autorizada, registre-a no [índice](projetos/README.md). Para retomar uma obra existente, abra seu README e escolha a atividade no [fluxo](docs/fluxo.md). Confira se ela usa um adaptador próprio antes de executar comandos de escrita.
 
 ## Contexto e revisão
 
-Em obras com cadastro v2, comece com `traducao contexto preparar nova --projeto "Minha obra"`. Para uma unidade cadastrada, substitua `nova` pelo ID. O [roteiro de consulta](docs/contexto.md) mostra como pesquisar sem antecipar revelações e conferir a versão salva.
+Em obras com cadastro v2, comece com `traducao contexto preparar nova --projeto "../traducoes/Minha obra"`. Para uma unidade cadastrada, substitua `nova` pelo ID. O [roteiro de consulta](docs/contexto.md) mostra como pesquisar sem antecipar revelações e conferir a versão salva.
 
 ## Testes locais
 
@@ -69,9 +71,9 @@ Use `python -m pip install .` para instalar o comando `traducao` em um ambiente 
 
 ```powershell
 traducao init --help
-traducao verificar --projeto "../Minha obra" --estrito
-traducao status --projeto "../Minha obra" --json
-traducao sincronizar --projeto "../Minha obra" --conferir
+traducao verificar --projeto "../traducoes/Minha obra" --estrito
+traducao status --projeto "../traducoes/Minha obra" --json
+traducao sincronizar --projeto "../traducoes/Minha obra" --conferir
 ```
 
 Consulte os guias de [criação de projeto](docs/criar-projeto.md), [importação de EPUB](docs/traduzir-epub.md) e [registro, migração e verificação](docs/registro-e-verificador.md).
