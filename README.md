@@ -2,6 +2,16 @@
 
 Guia para traduzir literatura de qualquer idioma para o português. O padrão é o português brasileiro. Respeite a variedade escolhida para a obra. Cada obra ou versão em trabalho tem seu próprio repositório, com os textos, as fontes, o glossário e o registro das revisões.
 
+## Comece com uma cena
+
+> Traduza para PT-BR, só o diálogo. “You promised!” “I promised to try.”
+
+- **Trecho** — cole o texto na conversa. Basta responder “Você prometeu!” e “Prometi tentar.” A promessa tem um limite. Não precisa instalar nada.
+- **Documento** — indique páginas e formato de entrega. Se só puder colar o texto, identifique onde entram as imagens. Guarde o original e confira a cópia no formato de destino.
+- **Obra em andamento** — abra a pasta existente ou siga o [projeto demonstrativo de duas cenas](docs/demonstracao.md). Para retomar, indique a edição, a última unidade conferida e a próxima tarefa.
+
+## Referências
+
 - [Guia editorial](AGENTS.md)
 - [Roteiro para traduzir, revisar e retomar](docs/fluxo.md)
 - [Revisão por forma literária e exemplos de ambiguidades](docs/melhorias-editoriais.md)

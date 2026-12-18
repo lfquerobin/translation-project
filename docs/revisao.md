@@ -2,6 +2,8 @@
 
 Use depois da redação independente, apenas com evidências liberadas. Guarde os registros em ambiente privado, separados do manuscrito. A fila organiza achados de leitores e verificadores. Não descobre erros sozinha. Para um texto curto, faça a mesma conferência à mão.
 
+Quando uma resposta parecer uma descrição, diga a pergunta e a réplica em voz alta e corte o que o interlocutor já sabe. Numa cena de perigo, diferencie sair com vida de voltar à vida. Leia do gesto à reação seguinte para conferir quem percebe o quê e até onde dura a mudança de tempo, inclusive na frase de dúvida.
+
 ## Revisão individual ou em equipe
 
 Trabalhe individualmente por padrão. Depois da redação independente, fixe a versão que será conferida. Em capítulo longo, guarde unidade, edição, referências das fontes, versões ou hashes, limites das cenas e último trecho conferido. Mantenha o contexto anterior autorizado e a divisa entre cenas. Nunca envie o capítulo inteiro para resolver uma dúvida local se bastarem a passagem e a transição.
