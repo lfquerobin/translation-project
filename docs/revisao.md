@@ -2,6 +2,26 @@
 
 Use depois da redação independente, apenas com evidências liberadas. Guarde os registros em ambiente privado, separados do manuscrito. A fila organiza achados de leitores e verificadores. Não descobre erros sozinha. Para um texto curto, faça a mesma conferência à mão.
 
+## Revisão individual ou em equipe
+
+Trabalhe individualmente por padrão. Depois da redação independente, fixe a versão que será conferida. Em capítulo longo, guarde unidade, edição, referências das fontes, versões ou hashes, limites das cenas e último trecho conferido. Mantenha o contexto anterior autorizado e a divisa entre cenas. Nunca envie o capítulo inteiro para resolver uma dúvida local se bastarem a passagem e a transição.
+
+Faça três leituras com perguntas distintas. Em trabalho individual, anote apenas dúvidas e emendas necessárias. Se a colaboração estiver autorizada e uma dúvida persistir, peça um segundo parecer sobre ela. Só divida em mais papéis quando o ganho de qualidade se repetir ou houver economia sem perda.
+
+| Leitura | Pergunta | Evidência útil |
+| --- | --- | --- |
+| Fonte | A frase acrescenta causa, agente ou identificação? | Expressão original, ação literal, quantidade e alcance da negação. Uma marca de dentes pode não identificar o animal. |
+| Vozes | Quem fala e a quem? A réplica cabe entre o gesto e a resposta? | Ação ligada à fala, tratamento, pausa, registro e palavra que sustenta o humor. |
+| Continuidade | O que mudou desde a primeira ocorrência? | Eco anterior autorizado, objeto conhecido em cada cena e tempo da sequência antes e depois da lembrança. |
+
+**Coordenação.** Em dupla, quem redigiu integra o parecer independente. Em paralelo, dê a mesma versão aos leitores de questões independentes. Em sequência, resolva primeiro a dúvida de sentido que condiciona a voz ou a retomada. Envie a decisão e sua evidência junto à versão identificada. Se a decisão mudar, reabra o que dependia dela. Só o responsável pela integração altera a cópia de trabalho.
+
+**Parecer curto.** Registre versão, passagem, leitura, evidência, risco e emenda mínima ou dúvida. Reúna duplicatas na [fila](#revisar-por-unidade). Se duas correções incompatíveis disputarem a mesma frase, volte à fonte. Uma maioria não resolve uma ambiguidade. Prefira a redação defensável existente quando a diferença for de gosto. Registre o que aceitou, rejeitou ou deixou pendente e por quê.
+
+**Interrupção.** Sem a fonte, suspenda o cotejo correspondente. Continue apenas verificações independentes e não declare fidelidade. Ao retomar, confira a edição e a versão, reabra o último trecho e a transição. Se algo mudou, descarte a aplicação automática do parecer e reconfira o alcance da mudança. Uma leitura ausente continua pendente. Se a coordenação pesar, assuma individualmente as perguntas restantes.
+
+**Fechamento.** Compare cada emenda salva com a fonte e a redação anterior. Verifique quem ganhou ou perdeu informação, a atribuição, o ritmo e os ecos. Releia o capítulo inteiro, inclusive as costuras entre cenas. Registre danos novos separadamente das correções. Um parecer não substitui essa leitura.
+
 ## Revisar por unidade
 
 Compare as fontes e registre uma divergência por ID, com passagem localizável e a evidência dos dois lados. Comece pelos riscos de sentido, cobertura e exposição futura. Em termos compostos confira o material inteiro. Em uma frase difícil, identifique a ação de cada personagem antes de mexer na ordem. Se uma figura de linguagem puder descrever um fato literal naquele mundo, confira o desfecho no original.
