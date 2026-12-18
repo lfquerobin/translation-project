@@ -83,7 +83,9 @@ def preparar(fontes, versoes, destino, obra=None):
         nomes = list(candidatas)
         SystemRandom().shuffle(nomes)
         chave = dict(zip(string.ascii_uppercase, nomes))
-        textos[n] = {**originais, **{letra: candidatas[nome] for letra, nome in chave.items()}}
+        # Em volumes que ignoram caixa, e.txt sobrescreveria a candidata E.txt.
+        textos[n] = {"j": originais["j"], "en": originais["e"],
+                     **{letra: candidatas[nome] for letra, nome in chave.items()}}
         controle["capitulos"][n] = dict(chave=chave, arquivos={k: resumo(t) for k, t in textos[n].items()})
     destino.mkdir(parents=True, exist_ok=False)
     for n, arquivos in textos.items():
@@ -103,7 +105,9 @@ def apurar(rodada):
         chave = cap["chave"]
         exigir(2 <= len(chave) <= 6 and set(chave) == set(string.ascii_uppercase[:len(chave)])
                and len(set(chave.values())) == len(chave), "Chave inválida.")
-        exigir(set(cap["arquivos"]) == set(chave) | {"j", "e"}, "Faltam arquivos na chave.")
+        # Rodadas anteriores identificavam a intermediária com a letra minúscula e.
+        exigir(any(set(cap["arquivos"]) == set(chave) | {"j", idioma}
+                   for idioma in ("en", "e")), "Faltam arquivos na chave.")
         for letra, dados in cap["arquivos"].items():
             arquivo = pasta / f"{letra}.txt"
             exigir(sha256(arquivo.read_bytes()).hexdigest() == dados["sha256"], f"Texto alterado em {arquivo}")

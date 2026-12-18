@@ -1,6 +1,6 @@
-Projeto de Tradução (translation-project)
+Projeto de Tradução (translation-project-portuguese)
 Copyright © 2026 Luiz Henrique Floriano Querobin
-https://github.com/lfquerobin/translation-project
+https://github.com/lfquerobin/translation-project-portuguese
 
 Cada licença se aplica ao respectivo conjunto de arquivos. Ao distribuir o
 projeto completo, observe ambas. Este guia de escopo acompanha os textos
@@ -21,7 +21,7 @@ https://polyformproject.org/licenses/noncommercial/1.0.0
 Ao distribuir qualquer parte do software, inclua o texto da licença ou
 seu endereço acima e preserve o aviso obrigatório a seguir.
 
-Required Notice: Copyright © 2026 Luiz Henrique Floriano Querobin (https://github.com/lfquerobin/translation-project)
+Required Notice: Copyright © 2026 Luiz Henrique Floriano Querobin (https://github.com/lfquerobin/translation-project-portuguese)
 
 2. Conteúdo editorial
 
@@ -41,7 +41,7 @@ Ao compartilhar uma adaptação, siga a cláusula CompartilhaIgual.
 Exemplo de crédito para um modelo adaptado
 
     Modelo adaptado do Projeto de Tradução, de Luiz Henrique Floriano
-    Querobin (© 2026), https://github.com/lfquerobin/translation-project.
+    Querobin (© 2026), https://github.com/lfquerobin/translation-project-portuguese.
     CC BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/.
     Nesta versão, os campos de revisão foram personalizados.
 
@@ -62,4 +62,4 @@ Para solicitar autorização para um uso comercial fora das permissões
 acima, abra uma issue com uma descrição geral do uso pretendido, sem
 incluir dados confidenciais. O pedido, por si só, não concede autorização.
 
-https://github.com/lfquerobin/translation-project/issues/new
+https://github.com/lfquerobin/translation-project-portuguese/issues/new

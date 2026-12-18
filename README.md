@@ -1,4 +1,4 @@
-# Projeto de Tradução
+# Tradução literária para o português
 
 Guia para criar e manter projetos de tradução literária para o português brasileiro. Cada obra ou versão em trabalho tem seu próprio repositório, com os textos, as fontes, o glossário e o registro das revisões.
 
@@ -17,10 +17,18 @@ Guia para criar e manter projetos de tradução literária para o português bra
 
 O guia reúne práticas adotadas no trabalho com *Re:Zero*. As convenções de uma obra ficam no seu próprio repositório e podem variar conforme a edição, os idiomas e a forma de publicação.
 
+## Escolha a tarefa
+
+- **Traduzir** uma obra ou um trecho de qualquer idioma que seja possível ler com segurança para o português brasileiro.
+- **Revisar** uma tradução, localizando no original a evidência de cada correção.
+- **Retraduzir** de modo independente, preservando a redação antes de compará-la à anterior.
+
+Para um trecho avulso, informe o original e o resultado desejado. A tradução pode ser entregue diretamente na conversa, sem arquivos nem instalação. Para continuidade entre sessões, siga as etapas abaixo. Veja [casos de decisão editorial](docs/casos-editoriais.md).
+
 ## Início rápido
 
 1. Leia o [guia editorial](AGENTS.md) e defina a edição e as fontes no [roteiro de criação](docs/criar-projeto.md). Para trabalhar só em Markdown, copie os sete [modelos](modelos/projeto/) para uma raiz vazia e preencha as convenções. Esse caminho dispensa Python.
-2. Para automatizar, use Python 3.10 ou superior. Na raiz de `translation-project`, simule a criação em uma pasta nova no PowerShell.
+2. Para automatizar, use Python 3.10 ou superior. Na raiz de `translation-project-portuguese`, simule a criação em uma pasta nova no PowerShell.
 
    ```powershell
    python -B -m src.translation_project init --projeto "../Minha obra" --estruturado --dry-run
@@ -79,4 +87,4 @@ O projeto é público e permite uso não comercial. Cada licença cobre uma part
 
 Usar a ferramenta não altera, por si só, a licença da sua tradução. Se compartilhar um modelo adaptado, confira o [exemplo de atribuição e o escopo das licenças](LICENSE). Os direitos sobre as obras de origem permanecem com os respectivos titulares.
 
-Para usos comerciais fora dessas permissões, [solicite autorização ao autor](https://github.com/lfquerobin/translation-project/issues/new) sem expor informações confidenciais.
+Para usos comerciais fora dessas permissões, [solicite autorização ao autor](https://github.com/lfquerobin/translation-project-portuguese/issues/new) sem expor informações confidenciais.

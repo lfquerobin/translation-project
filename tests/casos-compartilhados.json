@@ -1,0 +1,158 @@
+{
+  "projeto": {
+    "schema": 2,
+    "idioma_destino": "pt-BR",
+    "unidades": [
+      {
+        "id": "U",
+        "ordem": 1,
+        "arquivo": "texto.md",
+        "tipo": "narrativa",
+        "edicao_trabalho": "intermediaria",
+        "fontes": {
+          "intermediaria": {
+            "arquivo": "fonte.txt",
+            "edicao": "E1"
+          }
+        },
+        "cobertura": {
+          "estado": "integral",
+          "hash_texto": "885506497ade99fc3f7b8812fe41abb74de27dc1372b0d54e0ef4bacba627d38"
+        },
+        "historico": [
+          {
+            "id": "E0",
+            "etapa": "fidelidade_intermediaria",
+            "estado": "concluida",
+            "data": "2026-12-01",
+            "escopo": "integral",
+            "fonte": {
+              "papel": "intermediaria",
+              "referencia": "fonte.txt",
+              "edicao": "E1",
+              "hash": "62ea032be089e6df1e567fa793f7cb802b7a3d4bb9582844f57fc7b512750bfc"
+            },
+            "hash_texto": "885506497ade99fc3f7b8812fe41abb74de27dc1372b0d54e0ef4bacba627d38",
+            "evidencias": [
+              "A aparência de vazio é incerta."
+            ]
+          },
+          {
+            "id": "E1",
+            "etapa": "naturalidade",
+            "estado": "concluida",
+            "data": "2026-12-01",
+            "escopo": "integral",
+            "fonte": {
+              "papel": "intermediaria",
+              "referencia": "fonte.txt",
+              "edicao": "E1",
+              "hash": "62ea032be089e6df1e567fa793f7cb802b7a3d4bb9582844f57fc7b512750bfc"
+            },
+            "hash_texto": "885506497ade99fc3f7b8812fe41abb74de27dc1372b0d54e0ef4bacba627d38",
+            "evidencias": [
+              "Frase lida em português, sem a fonte."
+            ]
+          },
+          {
+            "id": "E2",
+            "etapa": "formato",
+            "estado": "concluida",
+            "data": "2026-12-01",
+            "escopo": "integral",
+            "fonte": {
+              "papel": "intermediaria",
+              "referencia": "fonte.txt",
+              "edicao": "E1",
+              "hash": "62ea032be089e6df1e567fa793f7cb802b7a3d4bb9582844f57fc7b512750bfc"
+            },
+            "hash_texto": "885506497ade99fc3f7b8812fe41abb74de27dc1372b0d54e0ef4bacba627d38",
+            "evidencias": [
+              "Arquivo reaberto, frase completa."
+            ],
+            "arquivo_conferido": "texto.md"
+          },
+          {
+            "id": "F",
+            "etapa": "falantes",
+            "estado": "inaplicavel",
+            "hash_texto": "885506497ade99fc3f7b8812fe41abb74de27dc1372b0d54e0ef4bacba627d38",
+            "motivo": "Apenas narração."
+          }
+        ],
+        "imagens": {
+          "estado": "inaplicavel",
+          "hash_texto": "885506497ade99fc3f7b8812fe41abb74de27dc1372b0d54e0ef4bacba627d38",
+          "motivo": "Sem imagens."
+        },
+        "notas": {
+          "estado": "inaplicavel",
+          "hash_texto": "885506497ade99fc3f7b8812fe41abb74de27dc1372b0d54e0ef4bacba627d38",
+          "motivo": "Sem notas."
+        }
+      }
+    ]
+  },
+  "casos": [
+    {
+      "id": "base",
+      "arquivos": {
+        "texto.md": "A sala parecia vazia.\n",
+        "fonte.txt": "The room seemed empty.\n"
+      },
+      "esperado": {
+        "estado": "revisada_edicao_trabalho",
+        "original": "pendente",
+        "intermediaria": "concluida"
+      }
+    },
+    {
+      "id": "CRLF",
+      "arquivos": {
+        "texto.md": "A sala parecia vazia.\r\n",
+        "fonte.txt": "The room seemed empty.\n"
+      },
+      "esperado": {
+        "estado": "revisada_edicao_trabalho",
+        "original": "pendente",
+        "intermediaria": "concluida"
+      }
+    },
+    {
+      "id": "texto",
+      "arquivos": {
+        "texto.md": "A sala estava vazia.\n",
+        "fonte.txt": "The room seemed empty.\n"
+      },
+      "esperado": {
+        "estado": "em_trabalho",
+        "original": "pendente",
+        "intermediaria": "desatualizada"
+      }
+    },
+    {
+      "id": "fonte",
+      "arquivos": {
+        "texto.md": "A sala parecia vazia.\n",
+        "fonte.txt": "The room was empty.\n"
+      },
+      "esperado": {
+        "estado": "em_trabalho",
+        "original": "pendente",
+        "intermediaria": "desatualizada"
+      }
+    },
+    {
+      "id": "ausente",
+      "arquivos": {
+        "texto.md": null,
+        "fonte.txt": "The room seemed empty.\n"
+      },
+      "esperado": {
+        "estado": "em_trabalho",
+        "original": "pendente",
+        "intermediaria": "desatualizada"
+      }
+    }
+  ]
+}

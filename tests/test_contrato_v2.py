@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -9,7 +10,7 @@ from src.translation_project.migracao import migrar
 try:
     from jsonschema import Draft202012Validator
 except ModuleNotFoundError as erro:
-    if erro.name != "jsonschema":
+    if erro.name != "jsonschema" or os.environ.get("EXIGIR_CONTRATO") == "1":
         raise
     Draft202012Validator = None
 

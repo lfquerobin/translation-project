@@ -34,6 +34,8 @@ Entregue a cada leitor somente as fontes e as versões por letra de sua subpasta
 
 Cada leitor dá notas de 0 a 10 com uma casa decimal. A nota 9 indica ajustes pontuais, 8 indica problemas localizados e 7 pede revisão recorrente. Guarde na pasta de cada capítulo `juri1.json` e `juri2.json` com uma lista de sete notas por letra, como em `{"A":[9,8.5,9,8,9,9,8.5],"B":[9,9,8,9,9,9,8]}`. Exija também `juri1.md` e `juri2.md` com evidências localizadas por bloco, limitações e divergências relevantes. Preserve os arquivos de cada leitor antes de compartilhar resultados.
 
+Nas novas rodadas, `j.txt` contém o japonês e `en.txt` contém a intermediária inglesa. A letra `E` identifica uma tradução quando há cinco ou mais versões. Confira os hashes das cópias antes da leitura. O apurador também aceita a identificação antiga `e.txt` se os hashes estiverem íntegros.
+
 ## Apurar e interpretar
 
 ```powershell

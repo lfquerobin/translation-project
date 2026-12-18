@@ -2,6 +2,12 @@
 
 O objetivo é produzir traduções naturais em português brasileiro, preservando o sentido, a voz, o ritmo, a intensidade e as ambiguidades da obra. Use este guia ao criar um projeto e consulte, em cada trabalho, as instruções e referências específicas do seu repositório.
 
+## Escolher o escopo
+
+Trabalhe em português, com destino em português brasileiro por padrão. Identifique o idioma de origem sem pressupor inglês como intermediário. Respeite a variedade do português combinada com o usuário e já registrada na obra. Se o pedido exigir outro idioma de destino, informe o escopo deste guia. Não redirecione um projeto existente nem atribua a uma fonte uma leitura que não conseguiu fazer.
+
+Para um trecho avulso, aplique as passagens pertinentes ao texto fornecido e entregue só o solicitado. Dispense cadastro, cabeçalho e relatório se o pedido for apenas pela tradução. Para revisão sem original, delimite a análise ao português. Não estenda a conclusão de um fragmento à obra inteira. Em projetos persistentes, siga o fluxo abaixo.
+
 ## Criar um projeto
 
 1. Use um repositório próprio para cada obra ou versão. Siga o [passo a passo de criação](docs/criar-projeto.md) e escolha entre copiar os [modelos](modelos/projeto/) e inicializar um cadastro estruturado.
@@ -52,13 +58,13 @@ Desde a primeira redação editorial, trabalhe cada unidade para entrega em vers
 As dez passagens organizam a leitura. Ajuste a conferência à [forma literária do trecho](docs/melhorias-editoriais.md), inclusive em poemas, cartas ou canções dentro de um capítulo. Registre os resultados nas etapas existentes, sem criar dez aprovações.
 
 1. **Preparação.** Delimite unidade, edição, fontes, cena anterior, decisões e pendências conforme [Preparar a tradução](#preparar-a-tradução).
-2. **Leitura integral.** Confirme a correspondência pelos limites e leia o original e a intermediária disponível por inteiro. Identifique efeitos que dependem da cena completa. Em revisão, leia também o português vigente.
+2. **Leitura integral.** Confirme a correspondência pelos limites e leia o original e a intermediária disponível por inteiro. Identifique efeitos que dependem da cena completa. Em revisão, leia também o português vigente. Na retradução independente, só abra a versão anterior depois de preservar a nova. Em passagens ambíguas, leia primeiro o original e só então confronte o que a intermediária acrescenta ou omite.
 3. **Redação.** Traduza em português literário natural, mantendo intenção, voz e efeito literário. Em revisão, preserve soluções defensáveis.
 4. **Fidelidade.** Volte a cada fonte do início ao fim. Confira sujeitos, ações, referentes, negações, quantificadores, intensidade, certeza, ambiguidades, tempo, causalidade, imagens e perspectiva. Quando houver ambiguidade, pare antes da próxima pista e compare o que o leitor pode deduzir em cada língua.
 5. **Cobertura.** Alinhe cenas, limites, separadores, notas e imagens nas versões pertinentes. Confira cada frase, verso e rubrica mesmo em parágrafos reunidos ou divididos. Procure omissões, duplicações e cortes.
 6. **Falantes.** Confira atribuições, interrupções, pensamentos, citações e anonimato conforme [Traduzir prosa e diálogos](#traduzir-prosa-e-diálogos).
 7. **Vozes.** Compare registro, tratamento, emoção e ironia com o interlocutor, a situação e a evolução das relações.
-8. **Naturalidade.** Leia o português continuamente sem a fonte à vista. Ouça o ritmo das transições, das interrupções, das falas curtas, dos gritos e das trocas de falante. Compare as variações de um refrão no mesmo andamento.
+8. **Naturalidade.** Leia o português continuamente sem a fonte à vista. Ouça o ritmo das transições, das interrupções, das falas curtas, dos gritos e das trocas de falante. Compare as variações de um refrão no mesmo andamento. Teste se o artigo, a concordância, o sujeito expresso ou o rótulo da fala revelam antes da hora uma informação ausente no original.
 9. **Continuidade.** Confira termos, repetições intencionais e retomadas entre cenas ou ciclos, respeitando o conhecimento disponível naquele instante. Releia a preparação e o desfecho de piadas e jogos de palavras em conjunto. No diálogo, teste a fala sozinha e depois com a réplica. Confira [onde registrar cada pista](docs/fluxo.md#pistas-e-retomadas).
 10. **Finalização.** Recoteje cada passagem alterada. Reabra o arquivo salvo e confira cabeçalho, nomes, diálogos, notas e posição das imagens. Registre evidências, execute os verificadores disponíveis e revise a entrega. Justifique diferenças legítimas, como a separação de fala e narração.
 

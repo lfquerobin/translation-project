@@ -6,11 +6,11 @@ import unicodedata
 PASSAGENS = (
     ("Preparação", "Confira edição, fontes, transição, glossário, vozes e pendências pertinentes. "
      "Na retradução independente, use apenas registros anteriores e preserve a proposta antes de abrir a versão anterior.", ()),
-    ("Leitura integral", "Leia o original e a intermediária disponível por inteiro. Observe efeitos que dependem da cena completa. Em revisão, leia também o português salvo.",
+    ("Leitura integral", "Leia o original e a intermediária disponível por inteiro. Observe efeitos que dependem da cena completa. Em revisão, leia também o português salvo. Na retradução independente, preserve a nova versão antes de consultar a anterior.",
      ("fidelidade_original", "fidelidade_intermediaria")),
     ("Redação", "Preserve sentido, ambiguidades, ritmo, voz e efeito literário. Em revisão, justifique as mudanças.", ()),
     ("Fidelidade", "Recoteje cada fonte separadamente. Confira agentes, negações, intensidade, causalidade, imagens e perspectiva. "
-     "Antes da próxima pista, compare as leituras possíveis em cada língua.",
+     "Antes da próxima pista, confira as leituras possíveis no original, depois na intermediária e no português. Revise sujeito, artigo e concordância.",
      ("fidelidade_original", "fidelidade_intermediaria")),
     ("Cobertura", "Confira ordem, limites das cenas, separadores, notas e imagens. Alinhe cada frase, verso e rubrica.",
      ("cobertura", "notas", "imagens")),

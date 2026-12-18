@@ -1,4 +1,4 @@
-# Histórico técnico de translation-project
+# Histórico técnico de translation-project-portuguese
 
 Para executar o projeto, consulte os [testes locais](../README.md#testes-locais) e o [guia de ferramentas](registro-e-verificador.md). O histórico completo de cada alteração permanece no Git.
 

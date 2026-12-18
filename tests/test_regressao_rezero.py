@@ -72,6 +72,30 @@ class RegressaoTest(unittest.TestCase):
                 preparar(self.fontes, self.versoes, self.saida)
             self.assertFalse(self.saida.exists())
 
+    def test_cinco_versoes_nao_colidem_com_a_intermediaria(self):
+        for nome in ("guia", "skill", "controle"):
+            pasta = self.raiz / nome
+            pasta.mkdir()
+            self.versoes.append((nome, pasta))
+            for n in CAPITULOS:
+                (pasta / f"{n}.md").write_text(f"{nome} {n}\n※　※\nFim.", "utf8")
+        self.rodada()
+        for n in CAPITULOS:
+            nomes = [p.name.casefold() for p in (self.saida / n).glob("*.txt")]
+            self.assertEqual(len(set(nomes)), 7)
+            self.assertEqual((self.saida / n / "en.txt").read_bytes(), "Início.\n※　※\nFim.\n".encode())
+        self.assertEqual(len(apurar(self.saida)), 5)
+
+    def test_apura_rodada_anterior_com_nome_legado(self):
+        self.rodada()
+        arquivo = self.saida / "controle.json"
+        dados = ler(arquivo)
+        for n, cap in dados["capitulos"].items():
+            cap["arquivos"]["e"] = cap["arquivos"].pop("en")
+            (self.saida / n / "en.txt").rename(self.saida / n / "e.txt")
+        arquivo.write_text(json.dumps(dados), "utf8")
+        self.assertEqual(len(apurar(self.saida)), 2)
+
     def test_acervo_com_divisao_diferente_e_nota(self):
         obra = self.raiz / "obra"
         obra.mkdir()

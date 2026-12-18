@@ -1,6 +1,6 @@
 # Orientações da obra
 
-Abra e leia o [guia editorial do Projeto de Tradução](https://github.com/lfquerobin/translation-project/blob/main/AGENTS.md) antes de iniciar uma tradução ou revisão. Consulte também as fontes e os registros deste repositório.
+Abra e leia o [guia editorial do Projeto de Tradução](https://github.com/lfquerobin/translation-project-portuguese/blob/main/AGENTS.md) antes de iniciar uma tradução ou revisão. Consulte também as fontes e os registros deste repositório.
 
 ## Convenções locais
 
@@ -18,7 +18,7 @@ Confirme as convenções relevantes antes de salvar a primeira unidade. Registre
 
 ## Trabalho por unidade
 
-Siga o [roteiro por atividade](https://github.com/lfquerobin/translation-project/blob/main/docs/fluxo.md). Defina aqui quais fontes e pendências impedem a aprovação. Registre a retomada no [acompanhamento](ACOMPANHAMENTO.md) ou, se houver vistas geradas, no cadastro que as alimenta. Identifique neste guia o cadastro e os comandos locais ao adotar automação.
+Siga o [roteiro por atividade](https://github.com/lfquerobin/translation-project-portuguese/blob/main/docs/fluxo.md). Defina aqui quais fontes e pendências impedem a aprovação. Registre a retomada no [acompanhamento](ACOMPANHAMENTO.md) ou, se houver vistas geradas, no cadastro que as alimenta. Identifique neste guia o cadastro e os comandos locais ao adotar automação.
 
 ## Versionamento
 
@@ -26,4 +26,4 @@ Ao concluir alterações, faça commit neste repositório e envie os commits ao 
 
 ## Consulta com cadastro central v2
 
-Com a versão 0.2.0 ou posterior instalada, execute `traducao contexto preparar ID --projeto .` e `traducao contexto buscar ID "termo" --projeto .`. Use `nova` apenas após o acervo. Durante uma retradução independente consulte somente referências anteriores. Preserve a redação antes de abrir o alvo salvo. Em revisão, execute `traducao contexto retomar ID --projeto .` e, antes da entrega, `traducao contexto conferir ID --projeto .`. Examine as evidências e os requisitos próprios da obra. Consulte o [roteiro da central](https://github.com/lfquerobin/translation-project/blob/main/docs/contexto.md).
+Com a versão 0.2.0 ou posterior instalada, execute `traducao contexto preparar ID --projeto .` e `traducao contexto buscar ID "termo" --projeto .`. Use `nova` apenas após o acervo. Durante uma retradução independente consulte somente referências anteriores. Preserve a redação antes de abrir o alvo salvo. Em revisão, execute `traducao contexto retomar ID --projeto .` e, antes da entrega, `traducao contexto conferir ID --projeto .`. Examine as evidências e os requisitos próprios da obra. Consulte o [roteiro da central](https://github.com/lfquerobin/translation-project-portuguese/blob/main/docs/contexto.md).

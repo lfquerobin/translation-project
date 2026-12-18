@@ -2,7 +2,7 @@
 
 Use esta estrutura como referência ao automatizar um projeto. O [modelo inicial](../modelos/projeto/) usa Markdown. O [verificador de Re:Zero](https://github.com/lfquerobin/rezero-webnovel/tree/main/tools) é um exemplo que aplica as convenções daquela obra.
 
-Execute os exemplos de PowerShell na raiz de `translation-project` com os [pré-requisitos do guia](../README.md#ferramentas-locais). Substitua os caminhos de exemplo. Use uma cópia para testar escritas. Em obras com adaptador, siga o procedimento local, como o [guia de Re:Zero](https://github.com/lfquerobin/rezero-webnovel/blob/main/docs/ferramentas.md#integração-central).
+Execute os exemplos de PowerShell na raiz de `translation-project-portuguese` com os [pré-requisitos do guia](../README.md#ferramentas-locais). Substitua os caminhos de exemplo. Use uma cópia para testar escritas. Em obras com adaptador, siga o procedimento local, como o [guia de Re:Zero](https://github.com/lfquerobin/rezero-webnovel/blob/main/docs/ferramentas.md#integração-central).
 
 ## Registro da obra
 
