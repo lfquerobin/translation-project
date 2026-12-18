@@ -4,7 +4,11 @@ Use depois da redação independente, apenas com evidências liberadas. Guarde o
 
 Leia a fala, a réplica e a reação sem os rótulos. Em “Ele tem um cargo alto e fala mais alto ainda”, trocar “alto” por “importante” apaga o eco. Uma réplica como “Que figura, hein?” pode caber melhor que uma descrição dos traços do sujeito. Confira se a ironia pertence à personagem ou só ao leitor. Na despedida, pese a intimidade do tratamento antes de traduzir cada título.
 
-Se a frase engasgar, reconte o gesto com verbos e recupere o ritmo do original. Em “Ao conferir a porta, seus ombros relaxaram”, quem conferiu? “Ela conferiu a porta e relaxou os ombros” devolve a ação à pessoa. Mantenha personificações intencionais. Siga a mudança de tempo até a reação e a dúvida seguinte.
+## Gesto e consequência
+
+Confira o sujeito mesmo quando a frase parece fluente. Em “Ao reconhecer a letra, os dedos dela afrouxaram”, quem reconheceu a letra? Se o alívio é involuntário, “Ela reconheceu a letra. Os dedos afrouxaram.” Se o gesto é deliberado, “Ela reconheceu a letra e soltou o papel.” A segunda opção exige que a fonte sustente a soltura. Respeite a personificação deliberada. Releia a troca de sujeito na frase seguinte e retire explicações que a ação já transmite.
+
+Separe o momento da dúvida do momento do fato. Em “Ainda não sei se a carta chegou”, a dúvida continua e a chegada pode já ter ocorrido. Preserve a diferença quando a narrativa voltar ao presente depois de uma lembrança.
 
 Teste a inferência também nas linhas que ficaram como vieram. A marca de um canino identifica o tipo de dente. Que passagem permite nomear o animal? Numa cena de perigo, diferencie sair com vida de voltar à vida.
 
