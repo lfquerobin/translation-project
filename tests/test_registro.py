@@ -48,6 +48,59 @@ def projeto_revisado(pasta):
 
 
 class RegistroTest(unittest.TestCase):
+    def test_cadeia_de_retomadas(self):
+        raiz = self.raiz
+        dados, _, _ = projeto_revisado(raiz)
+        unidade = dados["unidades"][0]
+        dados.update(obra="A", versao="E1", convencoes={"memoria": {"segmentos": "s.json"}})
+        segmentos = []
+        for i in range(4):
+            u = deepcopy(unidade)
+            u.update(id=str(i), ordem=i + 1, arquivo=f"{i}.md")
+            (raiz / u["arquivo"]).write_bytes((raiz / unidade["arquivo"]).read_bytes())
+            u["historico"][2]["arquivo_conferido"] = u["arquivo"]
+            if not i:
+                dados["unidades"] = []
+            dados["unidades"].append(u)
+            segmento = dict(id=str(i), unidade=str(i), hash_texto=u["cobertura"]["hash_texto"])
+            if i == 0:
+                arquivo = raiz / u["arquivo"]
+                arquivo.write_bytes(b"\xef\xbb\xbf" + arquivo.read_bytes())
+                segmento["hash_observado"] = segmento["hash_texto"]
+                segmento["hash_texto"] = sha256_arquivo(arquivo)
+                for etapa in [*u["historico"], u["imagens"], u["notas"], u["cobertura"]]:
+                    etapa["hash_texto"] = segmento["hash_texto"]
+            if i in (1, 2):
+                segmento["retomada"] = dict(origem=str(i - 1), tipo="variacao_deliberada")
+            segmentos.append(segmento)
+        segmentos[1]["historica"] = True
+        saved = segmentos[0].pop("hash_texto")
+        (raiz / "s.json").write_text(json.dumps(dict(schema=1, obra="A", versao="E1", segmentos=segmentos)), "utf8")
+        self.assertTrue(all(u["estado"] == "revisada_edicao_trabalho" for u in calcular_status(dados, raiz)["unidades"]))
+        del segmentos[1]["historica"]
+        (raiz / "s.json").write_text(json.dumps(dict(schema=1, obra="A", versao="E1", segmentos=segmentos)), "utf8")
+        self.assertEqual(calcular_status(dados, raiz)["unidades"][1]["estado"], "em_trabalho")
+        segmentos[0]["hash_texto"] = saved
+        (raiz / "s.json").write_text(json.dumps(dict(schema=1, obra="A", versao="E1", segmentos=segmentos)), "utf8")
+        primeira = dados["unidades"][0]
+        for nome, registro in [("vozes.json", primeira["historico"][1]), ("imagem.png", primeira["imagens"])]:
+            caminho = raiz / nome
+            caminho.write_bytes(b"{}")
+            registro["dependencias"] = {nome: sha256_arquivo(caminho)}
+            caminho.write_bytes(b"1")
+            linhas = calcular_status(dados, raiz)["unidades"]
+            self.assertEqual([u["estado"] for u in linhas], ["em_trabalho"] * 3 + ["revisada_edicao_trabalho"])
+            selecao = calcular_status(dados, raiz, "2")["unidades"]
+            self.assertEqual(len(selecao), 1)
+            self.assertEqual(selecao[0], linhas[2])
+            self.assertEqual(linhas[2]["revisoes"]["formato"]["estado"], "concluida")
+            self.assertEqual(linhas[2]["revisoes"]["naturalidade"]["estado"], "desatualizada")
+            caminho.write_bytes(b"{}")
+            self.assertTrue(all(u["estado"] == "revisada_edicao_trabalho" for u in calcular_status(dados, raiz)["unidades"]))
+        registro["dependencias"] = {"../fora": sha256_arquivo(caminho)}
+        with self.assertRaises(ValueError):
+            calcular_status(dados, raiz)
+
     def setUp(self):
         pasta = tempfile.TemporaryDirectory(prefix="registro sintético ")
         self.addCleanup(pasta.cleanup)

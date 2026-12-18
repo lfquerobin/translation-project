@@ -36,6 +36,34 @@ class ContextoNarrativoTest(unittest.TestCase):
                            referencia="p. 1", continuidade=self.cena, visivel_apos="C1",
                            voz=dict(id="V1", exemplo="EX1"))
 
+    def test_pacote_sem_ponte_por_cena_barrada(self):
+        from hashlib import sha256
+        from src.translation_project.contexto import pacote_tarefa
+
+        self.trecho["hash_texto"] = sha256((self.raiz / "1.md").read_bytes()).hexdigest()
+        self.salvar()
+        arquivo = self.raiz / "s.json"
+        registro = json.loads(arquivo.read_bytes())
+        for sid, cena, fala in [("b", "oculta", "Ana chegou."), ("c", "n", "Outra cena.")]:
+            trecho = dict(self.trecho, id=sid, continuidade=dict(self.cena, id=cena), traducao=fala)
+            del trecho["voz"]
+            registro["segmentos"].append(trecho)
+        arquivo.write_text(json_texto(registro), "utf8")
+        plano = dict(schema=1, obra=self.dados["obra"], edicao="E1", antes="C2", ciclo="A",
+                     ponto_de_vista="V2", personagem="V1", cenas=["n"], origens=["s"],
+                     relacoes=[dict(de=a, para=b, tipo="efeito") for a, b in ("sb", "bc", "cs")])
+
+        def obter():
+            return pacote_tarefa(self.raiz, self.dados, "C2", plano, 3)
+
+        self.assertEqual(obter(), dict(schema=1, trechos=["Café na mesa."], incompleto=False))
+        plano["cenas"].append("oculta")
+        self.assertEqual(obter()["trechos"], ["Café na mesa.", "Ana chegou.", "Outra cena."])
+        self.saber["visivel_apos"] = "C3"
+        self.salvar()
+        with self.assertRaises(ValueError):
+            obter()
+
     def salvar(self):
         arquivos = {"projeto.json": self.dados, "g.json": dict(schema=1, termos=[self.termo]),
                     "v.json": dict(schema=1, vozes=self.vozes),

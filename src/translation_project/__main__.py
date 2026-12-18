@@ -35,6 +35,17 @@ def _escrita_opcional(comando, ajuda="grava o registro em uma cópia nova"):
 def _contexto(args):
     from .contexto import preparar, retomar
 
+    if getattr(args, "tarefa", None):
+        from .contexto import pacote_tarefa
+        try:
+            if any(v is not None for v in (args.ciclo, args.ponto_de_vista, args.conhecimento)):
+                raise ValueError
+            dados, raiz = abrir_projeto(args.projeto)
+            resultado = pacote_tarefa(raiz, dados, args.unidade, ler_json(args.tarefa), args.limite)
+        except (OSError, ValueError, KeyError, AttributeError, TypeError, RuntimeError):
+            raise ValueError("Confira a tarefa, a seleção e as evidências autorizadas.") from None
+        print(json_texto(resultado), end="")
+        return 0
     dados, raiz = abrir_projeto(args.projeto)
     if args.acao == "buscar" and not args.termo.strip():
         raise ValueError("Informe um termo de busca.")
@@ -266,6 +277,8 @@ def main(argv=None):
         acao = acoes.add_parser(nome)
         _projeto(acao)
         acao.add_argument("unidade", nargs="?" if nome == "retomar" else None)
+        if nome == "preparar":
+            acao.add_argument("--tarefa", type=Path, help="plano de seleção para pacote restrito")
         if nome == "buscar":
             acao.add_argument("termo")
         if nome in ("preparar", "buscar"):

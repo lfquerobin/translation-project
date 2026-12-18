@@ -39,7 +39,8 @@ def _cena_visivel(cena, permitidos, ciclo, ponto_de_vista, conhecimento):
     return not conhecimento or any(s["personagem"] == conhecimento and s["ciclo"] == ciclo for s in saberes)
 
 
-def memoria_anterior(raiz, dados, visiveis, contem, *, ciclo=None, ponto_de_vista=None, conhecimento=None):
+def memoria_anterior(raiz, dados, visiveis, contem, *, ciclo=None, ponto_de_vista=None, conhecimento=None,
+                     cenas=None, falhas=None):
     config = dados.get("convencoes", {}).get("memoria")
     if not config:
         return
@@ -73,7 +74,13 @@ def memoria_anterior(raiz, dados, visiveis, contem, *, ciclo=None, ponto_de_vist
             continue
         unidade = visiveis[s["unidade"]]
         cena = s["continuidade"]
+        if cenas is not None and (cena.get("id") not in cenas or s.get("historica", False) is not False
+                                  or not s.get("visivel_apos")):
+            continue
         if not liberada(s, unidade) or not _cena_visivel(cena, permitidos, ciclo, ponto_de_vista, conhecimento):
+            continue
+        if cenas is not None and any(not all((termos.get(t, {}).get(k) or "").strip()
+                                             for k in ("original", "traducao")) for t in s.get("termos", [])):
             continue
         if any(termos.get(t, {}).get("estado") not in ATIVOS or not liberada(termos[t], unidade)
                for t in s.get("termos", [])):
@@ -81,6 +88,8 @@ def memoria_anterior(raiz, dados, visiveis, contem, *, ciclo=None, ponto_de_vist
         if "voz" in s:
             voz = vozes.get(s["voz"]["id"], {})
             exemplo = next((e for e in voz.get("exemplos", []) if e["id"] == s["voz"]["exemplo"]), {})
+            if cenas is not None and not all((exemplo.get(k) or "").strip() for k in ("original", "referencia")):
+                continue
             if (not liberada(voz, unidade) or not liberada(exemplo, unidade)
                     or exemplo.get("estado") != "confirmada" or exemplo.get("edicao") != registro["versao"]
                     or exemplo.get("unidade") != s["unidade"] or exemplo.get("traducao") != s["traducao"]):
@@ -89,15 +98,90 @@ def memoria_anterior(raiz, dados, visiveis, contem, *, ciclo=None, ponto_de_vist
             continue
         if not contem(" ".join(str(s.get(k, "")) for k in ("traducao", "original", "cena"))):
             continue
-        texto, observado, hashes = versao_salva(s["unidade"])
+        try:
+            texto, observado, hashes = versao_salva(s["unidade"])
+        except FileNotFoundError:
+            if falhas is None:
+                raise
+            falhas.add(s["id"])
+            continue
         if (s["traducao"].replace("\r\n", "\n") not in texto or s.get("hash_observado", observado) != observado
-                or (s.get("hash_texto") is not None and s["hash_texto"] not in hashes)):
+                or (s.get("hash_texto") is not None and s["hash_texto"] not in hashes)
+                or (cenas is not None and not s.get("hash_texto"))):
+            if falhas is not None:
+                falhas.add(s["id"])
+                continue
             raise ValueError(f"Confira a memória divergente em {s['id']}")
         trecho = {k: s.get(k) for k in
                   ("id", "unidade", "cena", "original", "traducao", "historica", "referencia")}
         if ciclo:
             trecho.update(ciclo=cena["ciclo"], ponto_de_vista=cena["ponto_de_vista"])
         yield trecho
+
+
+RELACOES = {"evento", "efeito", "identidade", "conhecimento", "voz", "promessa", "revelacao"}
+
+
+def validar_tarefa(tarefa, obra, edicao, alvo):
+    campos = {"obra", "edicao", "antes", "ciclo", "ponto_de_vista", "personagem"}
+    if (set(tarefa) != campos | {"schema", "cenas", "origens", "relacoes"}
+            or type(tarefa["schema"]) is not int or tarefa["schema"] != 1
+            or any(not isinstance(tarefa[k], str) or not tarefa[k].strip() for k in campos)
+            or (tarefa["obra"], tarefa["edicao"], tarefa["antes"]) != (obra, edicao, alvo)):
+        raise ValueError("Limite de tarefa inválido")
+    for campo in ("cenas", "origens"):
+        ids = tarefa[campo]
+        if not isinstance(ids, list) or not ids or any(not isinstance(i, str) or not i.strip() for i in ids):
+            raise ValueError("Seleção ausente")
+    if not isinstance(tarefa["relacoes"], list):
+        raise ValueError("Relações inválidas")
+    for aresta in tarefa["relacoes"]:
+        if (set(aresta) != {"tipo", "de", "para"} or aresta["tipo"] not in RELACOES
+                or any(not isinstance(aresta[k], str) or not aresta[k].strip() for k in ("de", "para"))):
+            raise ValueError("Relação inválida")
+
+
+def selecionar(tarefa, nos, limite):
+    arestas = {}
+    for link in tarefa["relacoes"]:
+        a, b = link["de"], link["para"]
+        if a in nos and b in nos:
+            arestas.setdefault(a, set()).add(b)
+    camada = set(tarefa["origens"]).intersection(nos)
+    vistos = set()
+    trechos = []
+    while camada and len(trechos) < limite:
+        vistos.update(camada)
+        for sid in sorted(camada, key=lambda i: (-nos[i][0], i)):
+            trechos.append(nos[sid][1])
+            if len(trechos) == limite:
+                break
+        camada = {b for a in camada for b in arestas.get(a, ())} - vistos
+    if not trechos:
+        raise ValueError("Sem evidências autorizadas")
+    return dict(schema=1, trechos=trechos, incompleto=not vistos.issuperset(tarefa["origens"])
+                or bool(camada) or len(vistos) > limite)
+
+
+def pacote_tarefa(raiz, dados, alvo, tarefa, limite):
+    """Filtre antes de percorrer relações. Nunca envie o registro nem o plano ao leitor."""
+    unidades, _, _ = validar_registro(dados, raiz)
+    if ("nova" in unidades or alvo != "nova" and alvo not in unidades or not 1 <= limite <= 100):
+        raise ValueError("Alvo ou limite inválido")
+    versao = dados.get("versao")
+    edicao = unidades.get(alvo, {}).get("edicao") or versao
+    validar_tarefa(tarefa, dados["obra"], edicao, alvo)
+    corte = unidades.get(alvo, {}).get("ordem")
+    anteriores = {k: u for k, u in unidades.items() if (corte is None or u["ordem"] < corte)
+                  and (u.get("edicao") or versao) == edicao}
+    falhas = set()
+    pistas = memoria_anterior(raiz, dict(dados, versao=edicao), anteriores, lambda _: True,
+                              ciclo=tarefa["ciclo"], ponto_de_vista=tarefa["ponto_de_vista"],
+                              conhecimento=tarefa["personagem"], cenas=set(tarefa["cenas"]), falhas=falhas)
+    nos = {s["id"]: (anteriores[s["unidade"]]["ordem"], s["traducao"]) for s in pistas}
+    pacote = selecionar(tarefa, nos, limite)
+    pacote["incompleto"] |= bool(falhas)
+    return pacote
 
 
 def consultar(raiz, dados, alvo, busca="", limite=5, *, linhas, referencias, guias,

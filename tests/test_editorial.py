@@ -37,6 +37,42 @@ class EditorialTest(unittest.TestCase):
             "glossario": "glossario.json", "vozes": "vozes.json",
         })
 
+    def test_excecao_mantem_alerta_fora_da_cena(self):
+        (self.raiz / "C1.md").write_text("Magia fórmula.\nMagia fórmula da escola.", encoding="utf-8")
+        regras = [dict(politica="alternativa", forma="fórmula", contexto_busca=["escola"]),
+                  dict(politica="preferencial", forma="encanto")]
+        reg = dict(schema=1, termos=[termo(politicas=regras)])
+        hits = consultar_glossario(reg, self.dados, self.raiz)["ocorrencias"]
+        self.assertEqual([(h["linha"], h["preferenciais"]) for h in hits], [(1, ["encanto"])])
+
+    def test_politicas_por_cena(self):
+        policies = [
+            dict(politica="obrigatoria", forma="guardião", flexoes=["guardiãs"], contexto_busca=["posto"]),
+            dict(politica="obrigatoria", forma="norte", contexto_busca=["posto"]),
+            dict(politica="protegida", forma="Lua", contexto_busca=["selo"]),
+            dict(politica="contextual", forma="Gui", contexto_busca=["irmã"],
+                 substitui="guardião", justificativa="Apelido entre irmãos"),
+            dict(politica="proibida", forma="Rosa", excluir_contexto=["flor"], escopo={"fim": 1}),
+            dict(politica="provisoria", forma="Kaé", flexoes=["Kae"], edicao="E1"),
+            dict(politica="historica", forma="conde"),
+            dict(politica="preferencial", forma="duque"),
+            dict(politica="alternativa", forma="senhor"),
+        ]
+        body = ("Posto.\nPosto das guardiãs do norte.\nNo posto, a irmã chamou Gui.\nGui!\n"
+                "Selo lua.\nSelo Lua.\nRosa.\nFlor rosa.\n“Rosa e conde”.\nConde, duque, senhor.\nKae.")
+        (self.raiz / "C1.md").write_text(body, encoding="utf-8")
+        reg = dict(schema=1, termos=[termo(politicas=policies, contexto_busca=[], variantes_alerta=[])])
+        hits = consultar_glossario(reg, self.dados, self.raiz)["ocorrencias"]
+        self.assertEqual([(h["linha"], h["forma"], h.get("ausente", False)) for h in hits], [
+            (1, "guardião", True), (1, "norte", True), (3, "norte", True), (4, "Gui", False),
+            (5, "Lua", True), (7, "Rosa", False), (11, "Kae", False)])
+        self.assertEqual([h["politica"] for h in hits[-4:]], ["contextual", "protegida", "proibida", "provisoria"])
+        impacto = consultar_glossario(reg, self.dados, self.raiz, termo_id="T1")["ocorrencias"]
+        self.assertIn("Conde", [h["forma"] for h in impacto])
+        del policies[3]["justificativa"]
+        with self.assertRaises(ValueError):
+            consultar_glossario(reg, self.dados, self.raiz)
+
     def test_variantes_flexao_unicode_contexto_e_escopo(self):
         arquivo = self.raiz / "C1.md"
         arquivo.write_text("\n".join([

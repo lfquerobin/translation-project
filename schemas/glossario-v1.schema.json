@@ -194,6 +194,80 @@
           },
           "indexar": {
             "type": "boolean"
+          },
+          "politicas": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "politica",
+                "forma"
+              ],
+              "properties": {
+                "politica": {
+                  "enum": [
+                    "obrigatoria",
+                    "preferencial",
+                    "alternativa",
+                    "contextual",
+                    "protegida",
+                    "proibida",
+                    "provisoria",
+                    "historica"
+                  ]
+                },
+                "forma": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "flexoes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "edicao": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "escopo": {
+                  "type": "object",
+                  "properties": {
+                    "inicio": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "fim": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  }
+                },
+                "contexto_busca": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "excluir_contexto": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "justificativa": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "substitui": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
           }
         }
       }

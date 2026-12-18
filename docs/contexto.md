@@ -50,3 +50,22 @@ O comando `status` preserva a classificação histórica. Para entregar, exija t
 Uma fonte local alterada invalida o cotejo vinculado pelo hash. Para páginas online, o adaptador pode chamar `translation_project.fontes.divergencia_cotejo(unidade, papel, ultima, validar_medicao)`. O validador da obra deve conferir unidade, URL, método, hash e data com fuso e devolver o instante ou lançar `ValueError`. A comparação usa a medição vinculada à revisão mais recente. Um resultado vazio também pode significar falta de dados comparáveis. A consulta não acessa a rede.
 
 Confirme separadamente o alcance do cotejo com o original. As obras podem exigir fontes ou verificações adicionais. A leitura editorial continua necessária para determinar fidelidade, cobertura e vozes.
+
+## Pacote por tarefa
+
+A pessoa que prepara a tarefa deve conferir cada trecho inteiro, inclusive alusões e nomes. Uma promessa feita no porto pode explicar um gesto no farol. A pessoa que vê o gesto pode ignorar a promessa. Registre apenas o saber sustentado pelo texto naquele ciclo. Sem registro confiável, monte a seleção manualmente.
+
+```json
+{
+  "schema": 1, "obra": "Ponte", "edicao": "E1", "antes": "C3",
+  "ciclo": "A", "ponto_de_vista": "V2", "personagem": "V1",
+  "cenas": ["porto", "farol"], "origens": ["s2"],
+  "relacoes": [{"de": "s2", "para": "s1", "tipo": "promessa"}]
+}
+```
+
+No ambiente de preparação, salve o plano privado em UTF-8 e use `contexto preparar --projeto OBRA C3 --tarefa tarefa.json --limite 8`. O plano substitui os filtros avulsos. O alvo e a edição precisam coincidir. Cada cena usa o ID de continuidade. As origens e pontas são IDs de segmentos. Ligue a pista à evidência com `evento`, `efeito`, `identidade`, `conhecimento`, `voz`, `promessa` ou `revelacao`. A direção é explícita, inclusive para sinônimos. Um nome igual jamais cria um vínculo.
+
+Só entram segmentos anteriores com visibilidade explícita, ciclo, perspectiva e conhecimento compatíveis, sem marca histórica, com tradução localizada e `hash_texto` conferido. Um segmento barrado também corta a passagem aos vizinhos. A busca visita primeiro as origens, depois cada distância, por ordem decrescente da unidade e ID crescente. O limite aceita 1 a 100 trechos. Ausência de texto, divergência, origem indisponível ou corte podem marcar `incompleto`. Preserve as pistas restantes e comunique a lacuna. Sem pistas válidas, refaça a seleção.
+
+Salve apenas a saída JSON em UTF-8. Revise as citações antes de calcular o SHA-256 dos bytes finais e vincule o selo à tarefa por canal confiável separado. Entregue apenas o pacote e as fontes liberadas para a sessão. Mantenha plano, nomes originais de arquivos, registros e anexos fora dela. Uma mudança de tarefa, texto ou permissão exige nova seleção. O filtro não restringe permissões do sistema nem detecta segredos dentro de uma citação mal classificada.

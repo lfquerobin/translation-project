@@ -56,6 +56,101 @@ def _variantes(regra, campo):
     return formas
 
 
+POLICIES = {"obrigatoria", "preferencial", "alternativa", "contextual",
+            "protegida", "proibida", "provisoria", "historica"}
+
+
+def validate_policies(term):
+    policies = term.get("politicas", [])
+    if not isinstance(policies, list):
+        raise ValueError("politicas")
+    for rule in policies:
+        if not isinstance(rule, dict) or rule.get("politica") not in POLICIES:
+            raise ValueError("politica")
+        for field in ("forma", "edicao", "justificativa", "substitui"):
+            if field == "forma" or field in rule:
+                if not isinstance(rule.get(field), str) or not rule[field].strip():
+                    raise ValueError(field)
+        for field in ("flexoes", "contexto_busca", "excluir_contexto"):
+            values = rule.get(field, [])
+            if not isinstance(values, list) or any(not isinstance(v, str) or not v.strip() for v in values):
+                raise ValueError(field)
+        scope = rule.get("escopo", {})
+        if not isinstance(scope, dict):
+            raise ValueError("escopo")
+        start, end = scope.get("inicio", 1), scope.get("fim")
+        if type(start) is not int or start < 1 or end is not None and (type(end) is not int or end < start):
+            raise ValueError("escopo")
+        kind = rule["politica"]
+        if kind in ("obrigatoria", "protegida", "contextual") and not rule.get("contexto_busca"):
+            raise ValueError(f"{kind} · contexto_busca")
+        if kind == "contextual" and not rule.get("justificativa"):
+            raise ValueError("contextual · justificativa")
+        if kind == "protegida" and rule.get("flexoes"):
+            raise ValueError("protegida · flexoes")
+    for rule in policies:
+        if "substitui" in rule and (rule["politica"] != "contextual" or not any(
+                p["politica"] == "obrigatoria" and p["forma"] == rule["substitui"] for p in policies)):
+            raise ValueError("substitui")
+
+
+def compile_policies(term, normalized, pattern):
+    for rule in term.get("politicas", []):
+        forms = [rule["forma"], *rule.get("flexoes", [])]
+        if rule["politica"] == "protegida":
+            match = pattern({unicodedata.normalize("NFC", rule["forma"])})
+        else:
+            match = pattern(normalized(forms))
+        yield (rule, match, pattern(normalized(rule.get("contexto_busca", []))),
+               pattern(normalized(rule.get("excluir_contexto", []))))
+
+
+def policy_hits(policies, line, subject, offsets, order, edition, covered, suggestions):
+    """Evaluate exceptions first, independently of glossary order."""
+    applicable = []
+    waived = set()
+    for rule, pattern, include, exclude in policies:
+        scope = rule.get("escopo", {})
+        if (rule.get("edicao", edition) != edition or order < scope.get("inicio", 1)
+                or order > scope.get("fim", order) or exclude and exclude.search(subject)):
+            continue
+        kind = rule["politica"]
+        cue = include.search(subject) if include else None
+        if include and not cue and kind != "contextual":
+            continue
+        if kind == "historica":
+            continue
+        literal = kind == "protegida"
+        matches = list(pattern.finditer(line if literal else subject))
+        for match in matches:
+            start, end = match.span()
+            if offsets and not literal:
+                if start not in offsets or end not in offsets:
+                    continue
+                start, end = offsets[start], offsets[end]
+            covered.add((start, end))
+        if kind == "preferencial":
+            suggestions.append(rule["forma"])
+        if kind == "contextual" and cue and matches:
+            waived.add(rule.get("substitui"))
+        applicable.append((rule, matches, cue))
+    for rule, matches, cue in applicable:
+        kind = rule["politica"]
+        if kind in ("obrigatoria", "protegida"):
+            if not matches and (kind == "protegida" or rule["forma"] not in waived):
+                pos = cue.start()
+                if offsets is None or pos in offsets:
+                    yield (offsets[pos] if offsets else pos) + 1, rule["forma"], dict(politica=kind, ausente=True)
+        elif kind in ("proibida", "provisoria") or kind == "contextual" and not cue:
+            for match in matches:
+                start, end = match.span()
+                if offsets:
+                    if start not in offsets or end not in offsets:
+                        continue
+                    start, end = offsets[start], offsets[end]
+                yield start + 1, line[start:end], dict(politica=kind)
+
+
 def validar_glossario(registro):
     termos = indice_unico(registro.get("termos"), "termos")
     for id_termo, termo in termos.items():
@@ -64,6 +159,7 @@ def validar_glossario(registro):
         if termo.get("estado") not in ESTADOS_TERMO:
             raise ValueError(f"Estado inválido em {id_termo}.")
         _escopo(termo, id_termo)
+        validate_policies(termo)
         if (termo["estado"] == "alternativa_contextual" and not
                 any(termo.get(chave) for chave in ("contexto_busca", "excluir_contexto", "escopo", "edicao"))):
             raise ValueError(f"Informe o contexto ou escopo da alternativa {id_termo}.")
@@ -142,14 +238,17 @@ def _buscas(registro, termo_id, sem_espacos):
 
         formas = chaves(_variantes(termo, "variantes_alerta"))
         aceitas = chaves([termo["traducao"], *_variantes(termo, "variantes_aceitas")])
+        politicas = list(compile_policies(termo, chaves, lambda valores: _expressao(valores, sem_espacos)))
+        cadastradas = chaves(_variantes(termo, "politicas"))
         if termo_id:
-            formas |= aceitas | chaves(e["forma_anterior"] for e in termo.get("historico", []) if "forma_anterior" in e)
+            politicas = []
+            formas |= cadastradas | aceitas | chaves(e["forma_anterior"] for e in termo.get("historico", []) if "forma_anterior" in e)
         else:
             formas -= aceitas
-        if formas:
+        if formas or politicas:
             contexto = _expressao(chaves(termo.get("contexto_busca", [])), sem_espacos)
             exclusoes = _expressao(chaves(termo.get("excluir_contexto", [])), sem_espacos)
-            yield termo, _expressao(formas, sem_espacos), contexto, exclusoes
+            yield termo, _expressao(formas, sem_espacos), contexto, exclusoes, politicas
 
 
 def _preparar_linha(linha, citar, sensivel):
@@ -176,9 +275,9 @@ def _intervalos(padrao, busca, colunas):
             yield colunas[inicio], colunas[fim]
 
 
-def _ocorrencias_linha(linha, aplicaveis, incluir_citacoes):
+def _ocorrencias_linha(linha, aplicaveis, incluir_citacoes, ordem, edicao):
     cache = {}
-    for regra, padrao, contexto, exclusoes in aplicaveis:
+    for regra, padrao, contexto, exclusoes, politicas in aplicaveis:
         modo = (incluir_citacoes or regra.get("incluir_citacoes", False), regra.get("sensivel_caixa", False))
         if modo not in cache:
             cache[modo] = _preparar_linha(linha, *modo)
@@ -187,8 +286,16 @@ def _ocorrencias_linha(linha, aplicaveis, incluir_citacoes):
             continue
         if exclusoes and any(_intervalos(exclusoes, busca, colunas)):
             continue
-        for inicio, fim in _intervalos(padrao, busca, colunas):
-            yield regra, inicio + 1, linha[inicio:fim]
+        cobertos, sugestoes = set(), []
+        if politicas:
+            visao = linha if modo[0] else CITACAO.sub(lambda m: " " * len(m[0]), linha)
+            for coluna, forma, info in policy_hits(politicas, visao, busca, colunas, ordem, edicao, cobertos, sugestoes):
+                yield regra, coluna, forma, info
+        if padrao:
+            for inicio, fim in _intervalos(padrao, busca, colunas):
+                if (inicio, fim) not in cobertos:
+                    info = {"preferenciais": sugestoes} if sugestoes else {}
+                    yield regra, inicio + 1, linha[inicio:fim], info
 
 
 def _pesquisar(registro, dados, raiz, termo_id, unidade_id, volume, *, explicita, incluir_citacoes=False,
@@ -213,11 +320,12 @@ def _pesquisar(registro, dados, raiz, termo_id, unidade_id, volume, *, explicita
         examinadas.append(unidade["id"])
         linhas = visivel(_normalizar(conteudo)).split("\n")
         for n, (original, linha) in enumerate(zip(conteudo.split("\n"), linhas), 1):
-            for regra, coluna, forma in _ocorrencias_linha(linha, aplicaveis, incluir_citacoes):
+            for regra, coluna, forma, info in _ocorrencias_linha(
+                    linha, aplicaveis, incluir_citacoes, unidade["ordem"], unidade.get("edicao") or versao):
                 ocorrencias.append(dict(termo=regra["id"], estado=regra["estado"], forma=forma,
                                         unidade=unidade["id"], arquivo=unidade["arquivo"],
                                         edicao=unidade.get("edicao") or versao, linha=n,
-                                        coluna=coluna, contexto=original.strip()))
+                                        coluna=coluna, contexto=original.strip(), **info))
     return len(selecionadas), examinadas, ocorrencias
 
 
@@ -225,6 +333,9 @@ def _diagnosticos(ocorrencias, termo_id):
     codigo = "GLOSSARIO_AFETADA" if termo_id else "GLOSSARIO_VARIANTE"
     for item in ocorrencias:
         mensagem = f"{item['termo']} · {item['forma']} · {item['contexto']}"
+        if "politica" in item:
+            detalhe = " ausente" if item.get("ausente") else ""
+            mensagem = f"{item['politica']}{detalhe} · {mensagem}"
         yield Achado(codigo, "aviso", item["arquivo"], mensagem, item["unidade"], item["linha"])
 
 

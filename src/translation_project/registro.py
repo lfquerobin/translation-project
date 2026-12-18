@@ -233,7 +233,20 @@ def estado_revisao(evento, hashes, arquivo, fontes, papel_trabalho):
     return estado, None
 
 
-def estado_unidade(raiz, unidade, bloqueios, *, hashes=None):
+def _dependencias(raiz, registro, cache):
+    arquivos = objeto(registro.get("dependencias", {}), "dependencias")
+    mudou = False
+    for nome, esperado in arquivos.items():
+        validar_hash(esperado, "dependencias")
+        if nome not in cache:
+            cache[nome] = hashes_arquivo(caminho_registro(raiz, nome))
+        mudou |= esperado not in cache[nome]
+    if mudou:
+        return "Arquivo de dependência alterado ou ausente."
+
+
+def estado_unidade(raiz, unidade, bloqueios, *, hashes=None, cache=None):
+    cache = {} if cache is None else cache
     id_unidade, arquivo = unidade["id"], unidade["arquivo"]
     caminho = caminho_registro(raiz, arquivo)
     hashes = hashes or hashes_arquivo(caminho, texto=True)
@@ -244,17 +257,23 @@ def estado_unidade(raiz, unidade, bloqueios, *, hashes=None):
     for etapa in ETAPAS:
         evento = eventos.get(etapa)
         estado, motivo = estado_revisao(evento, hashes, arquivo, fontes, trabalho)
+        if estado in {"concluida", "parcial", "inaplicavel"} and (erro := _dependencias(raiz, evento, cache)):
+            estado, motivo = "desatualizada", erro
         revisoes[etapa] = {"estado": estado, "evento": evento["id"] if evento else None, "motivo": motivo}
     cobertura = unidade["cobertura"]["estado"]
     motivos = {}
-    if cobertura == "integral" and (motivo := _motivo_desatualizacao(unidade["cobertura"], hashes)):
+    if cobertura in {"integral", "parcial"} and (motivo := (
+            (_motivo_desatualizacao(unidade["cobertura"], hashes) if cobertura == "integral" else None)
+            or _dependencias(raiz, unidade["cobertura"], cache))):
         motivos["cobertura"] = motivo
         cobertura = "desatualizada"
     inspecoes = {}
     for tipo in ("imagens", "notas"):
         inspecao = unidade.get(tipo, {"estado": "pendente"})
         estado = inspecao["estado"]
-        if estado in {"concluida", "inaplicavel"} and (motivo := _motivo_desatualizacao(inspecao, hashes)):
+        if estado in {"concluida", "inaplicavel", "parcial"} and (motivo := (
+                (_motivo_desatualizacao(inspecao, hashes) if estado != "parcial" else None)
+                or _dependencias(raiz, inspecao, cache))):
             motivos[tipo] = motivo
             estado = "desatualizada"
         inspecoes[tipo] = estado
@@ -274,6 +293,64 @@ def estado_unidade(raiz, unidade, bloqueios, *, hashes=None):
     }
 
 
+def _retomadas(raiz, dados, unidades, linhas, hashes, avaliar):
+    config = dados.get("convencoes", {}).get("memoria") or {}
+    if not config.get("segmentos"):
+        return
+    caminho = caminho_registro(raiz, config["segmentos"])
+    if not caminho.is_file():
+        return
+    memoria = ler_json(caminho)
+    segmentos = indice_unico(memoria["segmentos"], "segmentos")
+    vinculos = {}
+    for segmento in segmentos.values():
+        dest = segmento["unidade"]
+        if "retomada" in segmento and dest in unidades and segmento.get("historica") is not True:
+            fonte = segmentos.get(segmento["retomada"].get("origem"), {})
+            vinculos.setdefault(dest, []).append(fonte)
+    if not vinculos:
+        return
+    observados = {}
+
+    def confere_observacao(uid, fonte):
+        if "hash_observado" not in fonte:
+            return True
+        if uid not in observados:
+            bruto = caminho_registro(raiz, unidades[uid]["arquivo"]).read_bytes()
+            observados[uid] = sha256(bruto.removeprefix(b"\xef\xbb\xbf").replace(b"\r\n", b"\n")).hexdigest()
+        return fonte["hash_observado"] == observados[uid]
+
+    # Avalie os antecedentes em ordem de leitura sem ampliar o relatório filtrado.
+    necessarias = set(linhas)
+    for uid in sorted(vinculos, key=lambda k: unidades[k]["ordem"], reverse=True):
+        if uid in necessarias:
+            for fonte in vinculos[uid]:
+                origem = fonte.get("unidade")
+                if origem in unidades and unidades[origem]["ordem"] < unidades[uid]["ordem"]:
+                    necessarias.add(origem)
+    for uid in sorted(necessarias, key=lambda k: unidades[k]["ordem"]):
+        if uid not in linhas:
+            linhas[uid] = avaliar(unidades[uid])
+        for fonte in vinculos.get(uid, []):
+            origem = fonte.get("unidade")
+            if (origem in linhas and unidades[origem]["ordem"] <= unidades[uid]["ordem"]
+                    and memoria.get("obra") == dados.get("obra") and memoria.get("versao") == dados.get("versao")
+                    and (unidades[origem].get("edicao") or dados.get("versao")) == memoria.get("versao")
+                    and fonte.get("hash_texto") and fonte["hash_texto"] in hashes[origem]
+                    and confere_observacao(origem, fonte)
+                    and (origem == uid or linhas[origem]["estado"] == "revisada_edicao_trabalho")
+                    and all(r["estado"] != "desatualizada" for r in linhas[origem]["revisoes"].values())):
+                continue
+            linha = linhas[uid]
+            for etapa, revisao in linha["revisoes"].items():
+                if etapa == "fidelidade_intermediaria" and revisao["estado"] == "inaplicavel":
+                    continue
+                if etapa != "formato" and revisao["estado"] in {"concluida", "parcial", "inaplicavel"}:
+                    revisao.update(estado="desatualizada", motivo="Reavalie a origem de uma retomada narrativa.")
+            linha["estado"] = "em_trabalho"
+            break
+
+
 def calcular_status(dados, raiz, unidade=None):
     unidades, volumes, ocorrencias = validar_registro(dados, raiz)
     if unidade is not None and unidade not in unidades:
@@ -283,8 +360,15 @@ def calcular_status(dados, raiz, unidade=None):
         if ocorrencia.get("bloqueante") and ocorrencia["estado"] in {"aberta", "em_investigacao"}:
             bloqueios.setdefault(ocorrencia["unidade"], []).append(ocorrencia["id"])
     selecionadas = [unidades[unidade]] if unidade else sorted(unidades.values(), key=lambda u: u["ordem"])
-    hashes = {u["id"]: hashes_arquivo(caminho_registro(raiz, u["arquivo"]), texto=True) for u in selecionadas}
-    estados = [estado_unidade(raiz, u, bloqueios.get(u["id"], []), hashes=hashes[u["id"]]) for u in selecionadas]
+    hashes, cache = {}, {}
+
+    def avaliar(u):
+        uid = u["id"]
+        hashes[uid] = hashes_arquivo(caminho_registro(raiz, u["arquivo"]), texto=True)
+        return estado_unidade(raiz, u, bloqueios.get(uid, []), hashes=hashes[uid], cache=cache)
+
+    estados = [avaliar(u) for u in selecionadas]
+    _retomadas(raiz, dados, unidades, {u["id"]: u for u in estados}, hashes, avaliar)
     estados_volumes = []
     if unidade is None:
         por_volume = {}

@@ -48,6 +48,7 @@ Leia o guia central e o `AGENTS.md` da obra. Use as convenções locais para edi
 | Criar obra ou mudar convenções | [Criação de projeto](docs/criar-projeto.md) e modelos aplicáveis. |
 | Traduzir ou revisar | Unidade, `LINKS.md`, glossário, vozes e contexto autorizado. Respeite a ordem de acesso às fontes e pendências. |
 | Preparar volume EPUB | [Guia de EPUB](docs/traduzir-epub.md), inventário e convenções de imagens. |
+| Isolar pistas por tarefa | [Contexto](docs/contexto.md). Separe o que ocorreu do que cada personagem já sabe. Na sessão restrita, use só o recorte autorizado e sinalize lacunas. |
 | Migrar, validar, gerar vistas ou buscar memória | [Guia de registro e verificador](docs/registro-e-verificador.md) e registros canônicos da obra. |
 
 Escolha a atividade no [roteiro de tradução e revisão](docs/fluxo.md). Consulte ali os critérios de retomada, leitura independente e reaproveitamento de evidências.

@@ -77,6 +77,12 @@ python -B -m src.translation_project invalidar --projeto "../traducoes/obra" --a
 
 A cópia produzida por `invalidar` acrescenta eventos de invalidação e mantém as evidências anteriores. A obra decide quando adotar a cópia como registro. A saída exige um nome novo dentro do projeto. A mesma regra vale para `migrar`.
 
+### Arquivos e retomadas que sustentam uma revisão
+
+Ao concluir ou conferir parcialmente uma etapa, registre os arquivos consultados que podem mudar o resultado. O campo opcional `dependencias` cabe no evento de `historico` e em `cobertura`, `imagens` e `notas`. Use um objeto como `{"vozes.json": "<sha256>", "glossario.json": "<sha256>"}`, substituindo cada marcador pelo SHA-256 hexadecimal minúsculo do arquivo relativo à obra. Use as mesmas regras de quebra de linha das fontes. Vincule também imagens, notas externas ou o próprio registro de segmentos quando necessários. Um arquivo ausente ou alterado reabre cada conferência vinculada. Uma ficha alterada pode reabrir outras conferências que usaram o mesmo arquivo. Registros sem o vínculo exigem levantamento manual.
+
+Quando a memória configurada existe, `retomada.origem` liga o segmento à passagem anterior pelo ID. Retomadas marcadas como históricas documentam o passado e não criam uma dependência de revisão vigente. Confira `hash_texto` da origem e, se houver, `hash_observado`. Uma origem sem comprovação, de outra edição ou em unidade anterior com revisão pendente ou desatualizada reabre em cadeia as conferências de fidelidade, naturalidade e falantes, inclusive na consulta por unidade. Formato, inspeções e cobertura conservam seus próprios critérios. A ausência de uma memória opcional ou a remoção do vínculo impede essa inferência. Para preservar a relação verificada, inclua o arquivo de segmentos em `dependencias`. Não atualize hashes de eventos antigos. Releia a passagem e registre nova evidência.
+
 ### Contrato para adaptadores de obra
 
 Converta os dados locais em memória para o schema central v2 e chame `calcular_status(dados, raiz)` com a raiz da obra como `Path`. Pela CLI, use `status --json` sobre uma cópia v2 com os arquivos correspondentes. O resultado usa `schema: 1` e identifica cada unidade por `id`. Leia `estado` para a aprovação pela edição de trabalho e `revisoes.fidelidade_original.estado` para o alcance no original. Um comando de status bem-sucedido indica que a consulta foi possível.
@@ -184,6 +190,26 @@ traducao vozes verificar --projeto "../traducoes/obra"
 ```
 
 Cadastre formas inteiras em `variantes_alerta`. Uma forma pode ser texto ou um objeto com `forma` e `flexoes` explicitamente registradas. A busca normaliza Unicode em NFC sem retirar acentos. Use `sensivel_caixa` para exigir a caixa registrada. `contexto_busca` e `excluir_contexto` limitam a busca na mesma linha. `edicao` e `escopo.inicio`/`fim` delimitam a aplicação narrativa. Citações entre aspas e código são ignorados por padrão. Os alertas localizam candidatas para revisão humana. A busca de afetadas também considera a forma adotada, variantes aceitas e formas anteriores do histórico.
+
+O campo opcional `politicas` de uma ficha ativa detalha as formas na conferência pós-redação. Cada regra herda os filtros da ficha e pode restringi-los com `edicao`, `escopo`, `contexto_busca` e `excluir_contexto`. Exemplo de fragmento de ficha.
+
+```json
+{
+  "politicas": [
+    {"politica": "obrigatoria", "forma": "guardião", "flexoes": ["guardiã"], "contexto_busca": ["posto"]},
+    {"politica": "obrigatoria", "forma": "norte", "contexto_busca": ["posto"]},
+    {"politica": "contextual", "forma": "Gui", "contexto_busca": ["irmã"], "substitui": "guardião", "justificativa": "Apelido entre irmãos"},
+    {"politica": "proibida", "forma": "Rosa", "escopo": {"fim": 7}, "excluir_contexto": ["flor"]}
+  ]
+}
+```
+
+- Cada `obrigatoria` exige a forma ou uma de suas `flexoes` na linha com uma das pistas explícitas. A `protegida` exige grafia e caixa exatas, sem flexões. Ambas exigem pistas. Quando falta a forma, `ausente` vale `true`, `forma` indica o que se esperava e a coluna aponta para a pista.
+- A `contextual` exige pista e `justificativa`. Gera alerta fora da cena indicada pelas pistas. Dentro dela, se aparecer, pode dispensar somente a obrigatória indicada por `substitui`. Em “A irmã chamou Gui no posto”, ainda falta “norte”.
+- A `preferencial` integra as sugestões `preferenciais` dos alertas comuns. A `alternativa` também é aceita. Ambas afastam o alerta comum da mesma ocorrência dentro do escopo.
+- A `proibida` sinaliza uso indevido e a `provisoria` pede reavaliação. A `historica` serve ao rastreio de mudanças. A busca de afetadas inclui todas as grafias da ficha, mesmo fora dos filtros individuais das políticas, respeitando os filtros da ficha.
+
+Use pistas independentes da forma esperada. Confira manualmente cenas sem pista textual, falantes, homônimos e regras conflitantes. Para reverter, retire `politicas` e mantenha as listas anteriores de variantes.
 
 Faça a consulta depois da redação independente. Use `--unidade` ou `--volume` para limitar os arquivos. Na mudança de uma decisão, repita a busca com `--incluir-citacoes` para investigar exceções sem editar a regra. A detecção cobre pares de aspas na mesma linha, inclusive 「 」 e 『 』. Confira à parte citações aninhadas ou divididas entre linhas. Para escritas sem espaços, `--sem-espacos` busca trechos literais também nos critérios de contexto. Confira os resultados parciais dentro de outras palavras.
 
