@@ -12,7 +12,9 @@ Guia para traduzir literatura de qualquer idioma para o português. O padrão é
 
 ## Skill multilíngue na Agensi
 
-A [Literary Translation está à venda na Agensi](https://agensi.io/skills/literary-translation). É uma skill para agentes de IA que traduzem, revisam ou retraduzem literatura entre diferentes idiomas. Você pode, por exemplo, pedir uma tradução do japonês para o francês e conversar sobre as escolhas em português.
+Este guia tem como foco a tradução literária **para o português**. A skill [Literary Translation](https://agensi.io/skills/literary-translation), à venda na Agensi, amplia o mesmo método de tradução, revisão e retradução para **qualquer par de idiomas** que seu agente de IA domine.
+
+Você pode, por exemplo, pedir ao agente que traduza um conto do japonês para o francês e discutir as escolhas de tradução em português.
 
 A assinatura é opcional. Você pode usar este guia e suas ferramentas locais sem adquirir a skill.
 
