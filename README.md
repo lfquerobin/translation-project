@@ -10,6 +10,12 @@ Guia para traduzir literatura de qualquer idioma para o português. O padrão é
 - **Documento** — indique páginas e formato de entrega. Se só puder colar o texto, identifique onde entram as imagens. Guarde o original e confira a cópia no formato de destino.
 - **Obra em andamento** — abra a pasta existente ou siga o [projeto demonstrativo de duas cenas](docs/demonstracao.md). Para retomar, indique a edição, a última unidade conferida e a próxima tarefa.
 
+## Skill multilíngue na Agensi
+
+A [Literary Translation está à venda na Agensi](https://agensi.io/skills/literary-translation). É uma skill para agentes de IA que traduzem, revisam ou retraduzem literatura entre diferentes idiomas. Você pode, por exemplo, pedir uma tradução do japonês para o francês e conversar sobre as escolhas em português.
+
+A assinatura é opcional. Você pode usar este guia e suas ferramentas locais sem adquirir a skill.
+
 ## Referências
 
 - [Guia editorial](AGENTS.md)
@@ -38,6 +44,8 @@ O guia reúne práticas adotadas no trabalho com *Re:Zero*. As convenções de u
 Para um trecho avulso, informe o original e o resultado desejado. A tradução pode ser entregue diretamente na conversa, sem arquivos nem instalação. Para continuidade entre sessões, siga as etapas abaixo. Veja [casos de decisão editorial](docs/casos-editoriais.md).
 
 ## Início rápido
+
+**Versão das ferramentas.** A versão de referência é a 1.1.1. A branch `main` inclui ajustes posteriores de revisão e continuidade. Para reproduzir um resultado, registre também o commit usado com `git rev-parse --short HEAD` na raiz do guia.
 
 1. Leia o [guia editorial](AGENTS.md) e defina a edição e as fontes no [roteiro de criação](docs/criar-projeto.md). Para trabalhar só em Markdown, copie os sete [modelos](modelos/projeto/) para uma raiz vazia e preencha as convenções. Esse caminho dispensa Python.
 2. Para automatizar, use Python 3.10 ou superior. Na raiz de `translation-project-portuguese`, simule a criação de uma pasta por obra dentro de `../traducoes/`. O nome da obra e o caminho são livres. No PowerShell, execute o comando a seguir.
