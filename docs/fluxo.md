@@ -33,6 +33,10 @@ Priorize omissões e erros de sentido antes de ajustar voz, ritmo e apresentaç�
 
 ## Voz e cadência
 
+**Teste a virada.** Leia só a primeira fala. Em “— Disseram que eu ia subir de cargo. — Subiu. Sua mesa agora fica no sótão”, a promessa precisa parecer séria até a resposta. Se a réplica explicar a piada, procure onde a primeira fala perdeu o duplo sentido. Releia as duas depois do último corte para detectar palavras de versões diferentes que ficaram juntas.
+
+**Ouça o contraste.** Em “Sai da frente. Agora, se Vossa Excelência permitir…”, a cerimônia repentina pode ser uma provocação. Compare a reação do interlocutor antes de uniformizar o tratamento. Se a chegada dele se perder entre descrições, experimente dar à entrada um verbo próprio. Preserve a espera quando é ela que cria tensão.
+
 **Ouça a relação.** “O senhor me dá um minuto?” pode virar “Me dá um minuto, pai?” depois que sai o último cliente. Se o filho continua a dizer “senhor”, preserve a distância. Se a fonte combina cargo, parentesco e cortesia, experimente um vocativo corrente e passe a deferência ou o deboche para o pedido. “Meu caro irmão mais velho, teria a bondade de sair?” pode soar melhor como “Meu irmão, faria o favor de sair?”. Se a idade decide quem herda o posto, ou se o exagero provoca a resposta, preserve a marca que faz diferença. Respeite os tratamentos definidos pela obra. Na despedida, releia desde a última mudança de tom até a reação de quem fica. Se a revisão tornou a fala mais cerimoniosa, procure na cena a razão para esse distanciamento.
 
 **Leia através da quebra de linha.** Em “Ela fechou a janela. — Agora sim.”, o gesto termina antes da fala. Em “Ela perguntou: — E agora?”, o verbo introduz a pergunta. Se a narração acaba em vírgula antes de uma fala destacada, procure onde a oração continua. Uma frase interrompida ou retomada depois da fala pode pedir outra pausa. Respeite a convenção da obra. Se sobrou um trecho solto, experimente mudar a ordem e releia até a volta do narrador.

@@ -112,6 +112,29 @@ class RegistroTest(unittest.TestCase):
             self.assertEqual(linhas[2]["revisoes"]["naturalidade"]["estado"], "desatualizada")
             caminho.write_bytes(b"{}")
             self.assertTrue(all(u["estado"] == "revisada_edicao_trabalho" for u in calcular_status(dados, raiz)["unidades"]))
+        # A retomada literal exige comprovação das duas passagens.
+        for segmento in segmentos:
+            segmento["traducao"] = (raiz / "0.md").read_text("utf-8-sig")
+            if "retomada" in segmento:
+                segmento["retomada"]["tipo"] = "identica"
+        (raiz / "s.json").write_text(json.dumps(dict(schema=1, obra="A", versao="E1", segmentos=segmentos)), "utf8")
+        registro.update(estado="concluida", evidencias=["Imagem conferida"])
+        for conteudo in (None, b"changed"):
+            if conteudo is None:
+                caminho.unlink()
+            else:
+                caminho.write_bytes(conteudo)
+            linhas = calcular_status(dados, raiz)["unidades"]
+            self.assertEqual(linhas[0]["inspecoes"]["imagens"], "desatualizada")
+            self.assertEqual([u["estado"] for u in linhas], ["em_trabalho"] + ["revisada_edicao_trabalho"] * 3)
+            self.assertEqual(calcular_status(dados, raiz, "2")["unidades"], [linhas[2]])
+        dados["unidades"][1]["edicao"] = "E2"
+        self.assertEqual(calcular_status(dados, raiz, "1")["unidades"][0]["estado"], "em_trabalho")
+        del dados["unidades"][1]["edicao"]
+        primeira["historico"][1]["dependencias"] = registro["dependencias"]
+        self.assertEqual(calcular_status(dados, raiz, "2")["unidades"][0]["estado"], "em_trabalho")
+        caminho.write_bytes(b"{}")
+        self.assertTrue(all(u["estado"] == "revisada_edicao_trabalho" for u in calcular_status(dados, raiz)["unidades"]))
         registro["dependencias"] = {"../fora": sha256_arquivo(caminho)}
         with self.assertRaises(ValueError):
             calcular_status(dados, raiz)

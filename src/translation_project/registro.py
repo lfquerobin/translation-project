@@ -245,6 +245,17 @@ def _dependencias(raiz, registro, cache):
         return "Arquivo de dependência alterado ou ausente."
 
 
+def _concluida(unidade, cobertura, bloqueios, revisoes, inspecoes):
+    trabalho = unidade.get("edicao_trabalho")
+    return (
+        trabalho is not None and unidade.get("tipo") is not None and cobertura == "integral" and not bloqueios
+        and all(revisoes[etapa]["estado"] == "concluida"
+                for etapa in (f"fidelidade_{trabalho}", "naturalidade", "formato"))
+        and revisoes["falantes"]["estado"] in {"concluida", "inaplicavel"}
+        and all(estado in {"concluida", "inaplicavel"} for estado in inspecoes.values())
+    )
+
+
 def estado_unidade(raiz, unidade, bloqueios, *, hashes=None, cache=None):
     cache = {} if cache is None else cache
     id_unidade, arquivo = unidade["id"], unidade["arquivo"]
@@ -277,13 +288,7 @@ def estado_unidade(raiz, unidade, bloqueios, *, hashes=None, cache=None):
             motivos[tipo] = motivo
             estado = "desatualizada"
         inspecoes[tipo] = estado
-    revisada = (
-        trabalho is not None and unidade.get("tipo") is not None and cobertura == "integral" and not bloqueios
-        and all(revisoes[etapa]["estado"] == "concluida"
-                for etapa in (f"fidelidade_{trabalho}", "naturalidade", "formato"))
-        and revisoes["falantes"]["estado"] in {"concluida", "inaplicavel"}
-        and all(estado in {"concluida", "inaplicavel"} for estado in inspecoes.values())
-    )
+    revisada = _concluida(unidade, cobertura, bloqueios, revisoes, inspecoes)
     return {
         "id": id_unidade, "arquivo": arquivo, "ordem": unidade["ordem"], "volume": unidade.get("volume"),
         "hash_texto": hashes[0], "cobertura": cobertura, "edicao_trabalho": trabalho,
@@ -307,7 +312,7 @@ def _retomadas(raiz, dados, unidades, linhas, hashes, avaliar):
         dest = segmento["unidade"]
         if "retomada" in segmento and dest in unidades and segmento.get("historica") is not True:
             fonte = segmentos.get(segmento["retomada"].get("origem"), {})
-            vinculos.setdefault(dest, []).append(fonte)
+            vinculos.setdefault(dest, []).append((fonte, segmento))
     if not vinculos:
         return
     observados = {}
@@ -320,25 +325,54 @@ def _retomadas(raiz, dados, unidades, linhas, hashes, avaliar):
             observados[uid] = sha256(bruto.removeprefix(b"\xef\xbb\xbf").replace(b"\r\n", b"\n")).hexdigest()
         return fonte["hash_observado"] == observados[uid]
 
+    textos = {}
+
+    def apenas_anexos(origem, destino, fonte, segmento):
+        # Só uma repetição literal comprovada pode dispensar a reinspeção dos anexos da origem.
+        trecho = fonte.get("traducao")
+        if (segmento["retomada"].get("tipo") != "identica" or fonte.get("historica")
+                or (unidades[destino].get("edicao") or dados.get("versao")) != memoria.get("versao")
+                or not isinstance(trecho, str) or not trecho.strip() or trecho != segmento.get("traducao")
+                or not segmento.get("hash_texto") or segmento["hash_texto"] not in hashes[destino]
+                or not confere_observacao(destino, segmento)):
+            return False
+        linha, unidade = linhas[origem], unidades[origem]
+        inspecoes = linha["inspecoes"].copy()
+        for tipo, estado in inspecoes.items():
+            if estado == "desatualizada":
+                registro = unidade[tipo]
+                if registro["estado"] != "concluida" or _motivo_desatualizacao(registro, hashes[origem]):
+                    return False
+                inspecoes[tipo] = "concluida"
+        if not _concluida(unidade, linha["cobertura"], linha["bloqueios"], linha["revisoes"], inspecoes):
+            return False
+        for chave in (origem, destino):
+            if chave not in textos:
+                textos[chave] = caminho_registro(raiz, unidades[chave]["arquivo"]).read_text("utf-8-sig")
+            if trecho.replace("\r\n", "\n") not in textos[chave]:
+                return False
+        return True
+
     # Avalie os antecedentes em ordem de leitura sem ampliar o relatório filtrado.
     necessarias = set(linhas)
     for uid in sorted(vinculos, key=lambda k: unidades[k]["ordem"], reverse=True):
         if uid in necessarias:
-            for fonte in vinculos[uid]:
+            for fonte, _ in vinculos[uid]:
                 origem = fonte.get("unidade")
                 if origem in unidades and unidades[origem]["ordem"] < unidades[uid]["ordem"]:
                     necessarias.add(origem)
     for uid in sorted(necessarias, key=lambda k: unidades[k]["ordem"]):
         if uid not in linhas:
             linhas[uid] = avaliar(unidades[uid])
-        for fonte in vinculos.get(uid, []):
+        for fonte, segmento in vinculos.get(uid, []):
             origem = fonte.get("unidade")
             if (origem in linhas and unidades[origem]["ordem"] <= unidades[uid]["ordem"]
                     and memoria.get("obra") == dados.get("obra") and memoria.get("versao") == dados.get("versao")
                     and (unidades[origem].get("edicao") or dados.get("versao")) == memoria.get("versao")
                     and fonte.get("hash_texto") and fonte["hash_texto"] in hashes[origem]
                     and confere_observacao(origem, fonte)
-                    and (origem == uid or linhas[origem]["estado"] == "revisada_edicao_trabalho")
+                    and (origem == uid or linhas[origem]["estado"] == "revisada_edicao_trabalho"
+                         or apenas_anexos(origem, uid, fonte, segmento))
                     and all(r["estado"] != "desatualizada" for r in linhas[origem]["revisoes"].values())):
                 continue
             linha = linhas[uid]
